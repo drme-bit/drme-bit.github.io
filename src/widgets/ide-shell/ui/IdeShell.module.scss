@@ -1,0 +1,53 @@
+// On phones the workspace is simply pushed off to the left when a panel
+// opens. The dock stays in place on the right like it does on the desktop.
+.root {
+  --sidebar-shift: 0px;
+
+  &[data-workspace-open='true'] {
+    --sidebar-shift: 100vw;
+  }
+}
+
+.content {
+  @media (max-width: 767px) {
+    transform: translateX(calc(-1 * var(--sidebar-shift)));
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+}
+
+// Fixed hairline frame: the page itself is tall, so its own top/bottom
+// borders would scroll away. This overlay stays put while content scrolls.
+.frame {
+  display: none;
+
+  @media (max-width: 767px) {
+    position: fixed;
+    top: 8px;
+    right: 60px;
+    bottom: calc(var(--bottom-bar-height) + 8px);
+    left: 8px;
+    z-index: 900;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    // Same trick as the desktop frame: mask everything outside the window so
+    // scrolling content is clipped to its edges without an inner scroller.
+    box-shadow: 0 0 0 100vmax var(--bg);
+    pointer-events: none;
+    transform: translateX(calc(-1 * var(--sidebar-shift)));
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+:global([data-sidebar-dragging='true']) .content,
+:global([data-sidebar-dragging='true']) .frame {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .frame {
+    transition: none;
+  }
+}
