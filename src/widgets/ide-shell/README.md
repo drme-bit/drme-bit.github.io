@@ -32,6 +32,8 @@ Rules of thumb:
   id (`about → User`, `experience → Briefcase`, `projects → FolderClosed`,
   `blog → BookOpen`, `reviews → Message`, `contact → Envelope`, otherwise
   `FileText`).
+- The section label is uppercase mono with `0.1em` tracking and no `section`
+  prefix — the glyph carries that context, like every other status field.
 - The read meter hangs **under** the section label (absolutely positioned), so
   adding it never shifts the label off the shared optical line. It spans the
   full width of the section field; keep it inside the strip.

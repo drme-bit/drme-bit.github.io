@@ -40,18 +40,29 @@ interface FieldProps {
   icon?: StatusIcon;
   label?: string;
   className?: string;
+  valueClassName?: string;
+  ariaLabel?: string;
 }
 
 /** One status cell: icon + muted label + value, all optically centered. */
-function Field({ marker, value, icon: Icon, label, className = '' }: FieldProps) {
+function Field({
+  marker,
+  value,
+  icon: Icon,
+  label,
+  className = '',
+  valueClassName = '',
+  ariaLabel,
+}: FieldProps) {
   return (
     <span
       data-status-field={marker}
+      aria-label={ariaLabel}
       className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap leading-none ${className}`}
     >
       {Icon && <Icon size={10} aria-hidden="true" className="shrink-0 text-[var(--text-ghost)]" />}
       {label && <span className="text-[var(--text-ghost)]">{label}</span>}
-      <span className="tabular-nums text-[var(--text-secondary)]">{value}</span>
+      <span className={`tabular-nums text-[var(--text-secondary)] ${valueClassName}`}>{value}</span>
     </span>
   );
 }
@@ -103,7 +114,13 @@ export function StatusBar() {
     >
       <div className="flex min-w-0 flex-1 items-center gap-1.5 self-center sm:gap-2">
         <span className="relative flex shrink-0 items-center">
-          <Field marker="section" icon={SectionIcon} label="section" value={section} />
+          <Field
+            marker="section"
+            icon={SectionIcon}
+            value={section}
+            valueClassName="uppercase tracking-[0.1em]"
+            ariaLabel={`Section: ${section}`}
+          />
           <ReadMeter value={progress} className="absolute inset-x-0 top-full mt-0.5" />
         </span>
       </div>
