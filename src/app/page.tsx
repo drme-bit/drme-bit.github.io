@@ -13,6 +13,7 @@ import Reviews from '@/features/reviews/ui/Reviews';
 import Contacts from '@/features/contacts/ui/Contacts';
 import Footer from '@/widgets/footer/Footer';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
+import styles from './page.module.scss';
 
 const Scene = dynamic(() => import('@/widgets/scene/Scene'), { ssr: true });
 
@@ -79,7 +80,7 @@ function MainInner() {
 
         <ProjectsPortal />
 
-        <div id="projects" className="projects-wrapper">
+        <div id="projects" className={styles.projectsWrapper}>
           <Projects />
         </div>
 

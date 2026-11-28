@@ -477,12 +477,6 @@ body.light::after {
   display: none;
 }
 
-:is(html.light, body.light) {
-  #experience::after {
-    display: none;
-  }
-}
-
 // ── Cattpuchin theme
 :is(html.cattpuchin, body.cattpuchin) {
   --bg: #1e1c1c;
@@ -854,10 +848,9 @@ body {
   outline-offset: 2px;
 }
 
-// Chat + command palette carry their own focus language (tints, rings).
-// The global accent outline reads there as an off-theme square, and even
-// a neutral ring clashes — so no outline at all inside both surfaces.
-#assistant :focus-visible,
+// The command palette carries its own focus language; the global accent
+// outline reads there as an off-theme square. The assistant owns its focus
+// rules in Sidebar.module.scss.
 [role='dialog'] :focus-visible {
   outline: none;
 }
@@ -878,36 +871,6 @@ body {
   background: var(--border);
   border-radius: var(--radius-full);
 }
-
-// ═══════════════════════════════════════════════════════════
-// 3D SCENE
-// ═══════════════════════════════════════════════════════════
-
-#bg {
-  position: fixed !important;
-  inset: 0;
-  width: 100%;
-  height: 100lvh;
-}
-
-// ═══════════════════════════════════════════════════════════
-// CURSOR (desktop only)
-// ═══════════════════════════════════════════════════════════
-
-@media (pointer: fine) {
-  body.custom-cursor-active {
-    cursor: none;
-
-    a, button, [role="button"], label {
-      cursor: none;
-    }
-  }
-}
-
-// ═══════════════════════════════════════════════════════════
-// SECTION BACKGROUNDS
-// ═══════════════════════════════════════════════════════════
-
 
 // ═══════════════════════════════════════════════════════════
 // UTILITY CLASSES
@@ -1100,75 +1063,6 @@ html.no-blur {
 // which Safari <18 needs — without it clipped text renders invisible.
 .bg-clip-text {
   -webkit-background-clip: text;
-}
-
-
-.projects-wrapper {
-  position: relative;
-  // Continue the portal's `--gp-field` surface behind the incoming Projects header.
-  background: var(--bg-surface);
-  /* No negative overlap: the portal dive sits between Experience and
-     Projects, so the hero must not be pulled up over it. */
-  margin-top: 0;
-}
-
-.projects-wrapper .tl-head-wrapper {
-  top: 0;
-  z-index: 5;
-  background: var(--bg);
-}
-
-.footer-wrapper {
-  position: relative;
-  z-index: 5;
-  width: 100%;
-}
-
-/* The fixed footer is revealed progressively by scroll progress. */
-#footer {
-  will-change: opacity, transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #footer {
-    transform: none !important;
-  }
-}
-
-/* ── Bento cards ── */
-
-/* ── Skill wall ── */
-
-.skill-wall {
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 65%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, #000 65%, transparent 100%);
-}
-
-.skill-slot {
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
-}
-
-.skill-tile {
-  border-color: var(--border);
-  color: var(--text-secondary);
-
-  &:hover {
-    z-index: 1;
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--tile-accent) 45%, var(--border));
-    background-color: color-mix(in srgb, var(--tile-accent) 8%, var(--card-bg));
-  }
-}
-
-.skill-tile__icon {
-  color: var(--tile-accent);
-  transition: color 200ms ease, transform 200ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skill-tile:hover {
-    transform: none;
-  }
 }
 
 /* ── Split-flap board ── */

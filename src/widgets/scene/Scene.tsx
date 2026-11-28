@@ -4,6 +4,7 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTheme } from '@/app/providers/ThemeProvider';
+import styles from './Scene.module.scss';
 
 function useScrollProgress() {
   const scrollT = useRef(0);
@@ -236,6 +237,7 @@ export default function Scene() {
       {theme !== 'light' && (
         <Canvas
           id="bg"
+          className={styles.bg}
           camera={{ position: [9, 9.2, 5], fov: 32, near: 0.1, far: 80 }}
           gl={{
             alpha: true,

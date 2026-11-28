@@ -1086,3 +1086,9 @@
     transform: none;
   }
 }
+
+// The assistant owns its focus language (tints/rings); the global accent
+// outline would read as an off-theme square inside it.
+.sidebar :focus-visible {
+  outline: none;
+}

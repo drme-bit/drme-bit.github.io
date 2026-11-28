@@ -19,11 +19,13 @@ Rules of thumb:
   surface there, not inside a panel or a page.
 - Geometry lives in `model/layout.ts` and global CSS tokens. Do not duplicate
   dock widths or gaps in components.
-- `status-bar` is a thin view over two read models: `useIdeContext` (section id
-  + label, per-section progress resolved from one 35%-viewport reading line,
-  real `branch@sha`) and `useEnvironment` (Kyiv clock, theme, font size,
-  Next/TS versions). Build values come from `buildInfo.ts`, injected by
-  `next.config.ts` — never add GitHub metrics or random tokens here.
+- `status-bar` is a thin view over two read models: `useIdeContext` and
+  `useEnvironment`. `readModel.ts` owns the pure scroll logic (section id +
+  label and per-section progress from one 35%-viewport reading line); the hook
+  only adapts it to React and adds `branch@sha`. `useEnvironment` reads the
+  Kyiv clock, theme, font size and Next/TS versions. Build values come from
+  `buildInfo.ts`, injected by `next.config.ts` — never add GitHub metrics or
+  random tokens here.
 - Status fields carry small leading icons; groups are split by hairline
   separators. Keep every field `items-center` so glyphs stay optically centered
   in the 28/32px strip. Section icons follow the sidebar glyphs for the same

@@ -1,0 +1,31 @@
+.wall {
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 65%, transparent 100%);
+}
+
+.slot {
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.tile {
+  border-color: var(--border);
+  color: var(--text-secondary);
+
+  &:hover {
+    z-index: 1;
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--tile-accent) 45%, var(--border));
+    background-color: color-mix(in srgb, var(--tile-accent) 8%, var(--card-bg));
+  }
+}
+
+.tileIcon {
+  color: var(--tile-accent);
+  transition: color 200ms ease, transform 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover {
+    transform: none;
+  }
+}

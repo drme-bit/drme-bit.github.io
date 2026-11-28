@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { useInView } from '@/shared/hooks/useInView';
 import {
   FiSend,
@@ -367,36 +367,6 @@ function ContactForm() {
   );
 }
 
-/*  Local time (Odesa) ─ offset is read from the zone, so it stays correct across DST  */
-
-// "Europe/Kiev" is the alias every runtime accepts; "Europe/Kyiv" can throw in older engines.
-const TIME_ZONE = 'Europe/Kiev';
-
-function useLocalTime() {
-  const [now, setNow] = useState<{ time: string; zone: string } | null>(null);
-
-  useEffect(() => {
-    const read = () => {
-      const date = new Date();
-      const time = date.toLocaleTimeString('en-GB', {
-        timeZone: TIME_ZONE,
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-      const zone =
-        new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, timeZoneName: 'shortOffset' })
-          .formatToParts(new Date())
-          .find((part) => part.type === 'timeZoneName')?.value ?? '';
-      setNow({ time, zone });
-    };
-    read();
-    const id = setInterval(read, 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  return now;
-}
-
 /*  Aside ─ three clearly different kinds of content:
     1. Actions   (schedule a call, resume)  → boxed buttons
     2. Details   (email, phone, location)   → plain label / value rows, no icons
@@ -552,8 +522,6 @@ function Profiles() {
 }
 
 function ContactAside() {
-  const now = useLocalTime();
-
   return (
     <aside className="flex min-w-0 flex-col" aria-label="Other ways to reach me">
       <div className="mb-6 flex flex-col gap-2 border-b border-[var(--border)] pb-5">

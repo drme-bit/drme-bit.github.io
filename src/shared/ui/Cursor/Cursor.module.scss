@@ -1,6 +1,20 @@
 @use '../../../shared/styles/mixins' as *;
 @use '../../../shared/styles/animations' as *;
 
+// The native cursor is hidden only while this component is mounted.
+@media (pointer: fine) {
+  :global(body.custom-cursor-active) {
+    cursor: none;
+
+    a,
+    button,
+    [role='button'],
+    label {
+      cursor: none;
+    }
+  }
+}
+
 .cursorContainer {
   position: fixed;
   inset: 0;

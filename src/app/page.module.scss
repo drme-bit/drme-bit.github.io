@@ -1,0 +1,8 @@
+// Continue the portal's `--gp-field` surface behind the incoming Projects header.
+.projectsWrapper {
+  position: relative;
+  // No negative overlap: the portal dive sits between Experience and
+  // Projects, so the hero must not be pulled up over it.
+  margin-top: 0;
+  background: var(--bg-surface);
+}

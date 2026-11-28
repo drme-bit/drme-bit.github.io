@@ -204,7 +204,6 @@ export default function SidebarDock() {
   useEffect(() => {
     if (!assistantVisible) return;
     // Mark replies as seen only when their conversation is actually visible.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     const ids = completedKey ? completedKey.split(',').map(Number) : [];
     setReadAt((previous) => {
       const next = { ...previous };

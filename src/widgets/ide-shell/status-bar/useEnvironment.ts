@@ -22,7 +22,6 @@ export function useEnvironment() {
 
   useEffect(() => {
     const update = () => {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- clock starts after hydration.
       setTime(formatTime());
     };
     update();

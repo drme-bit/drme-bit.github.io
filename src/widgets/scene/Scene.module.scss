@@ -1,0 +1,8 @@
+/* The canvas fills the viewport behind the page; the inline style adds the
+   remaining runtime values, so keep only the static frame here. */
+.bg {
+  position: fixed !important;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+}
