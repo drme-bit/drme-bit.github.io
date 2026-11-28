@@ -254,6 +254,9 @@
   --link: #0070f3;
   --link-hover: #0070f3;
 
+  // IDE-style shell: a flat status strip below the workspace, kept out of the dock.
+  --bottom-bar-height: calc(28px + env(safe-area-inset-bottom, 0px));
+
   // ── Colors ─
   --bg: #0a0a0a;
   --bg-elevated: #111111;
@@ -317,12 +320,12 @@
   --tracking-section: -0.04em; // ≈ -1.28px @ 32px
   --tracking-tight: -0.02em;
 
-  // ── Radii — app surfaces squared (6px), marketing pills stay 100px ──
+  // ── Radii — app surfaces stay flat: 8px max, marketing pills stay 100px ──
   --radius-xs: 4px;
   --radius-sm: var(--geist-radius);
   --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
 
   // ── Geist foundations — status + focus alias the theme palette so every
   // theme (dark/light/nord/…) stays consistent automatically. ──
@@ -381,6 +384,12 @@
   --z-modal: 400;
   --z-cursor: 9998;
   --z-max: 9999;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --bottom-bar-height: calc(32px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 // ── Light theme ─

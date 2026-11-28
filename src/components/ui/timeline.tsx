@@ -53,13 +53,13 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
           <div
             key={index}
             id={`timeline-entry-${index}`}
-            className="flex scroll-mt-20 justify-start pt-4 @[900px]/timeline:scroll-mt-36 @[900px]/timeline:gap-10 @[900px]/timeline:pt-16"
+            className="flex scroll-mt-20 justify-start pt-4 @[900px]/timeline:scroll-mt-36 @[900px]/timeline:gap-8 @[900px]/timeline:pt-16"
           >
-            <div className="sticky top-40 z-40 flex max-w-xs flex-col items-center self-start @[900px]/timeline:w-[30%] @[900px]/timeline:shrink-0 @[900px]/timeline:flex-row @[900px]/timeline:max-w-none">
+            <div className="sticky top-40 z-40 flex max-w-xs flex-col items-center self-start @[900px]/timeline:w-[22%] @[900px]/timeline:shrink-0 @[900px]/timeline:flex-row @[900px]/timeline:max-w-none">
               <div className="absolute left-0 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg)] md:left-0">
                 <div className="h-3 w-3 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] md:left-3" />
               </div>
-              <h3 className="hidden text-xl font-semibold tracking-[-0.045em] text-[var(--text-dim)] @[900px]/timeline:block @[900px]/timeline:pl-20 @[900px]/timeline:text-4xl">
+              <h3 className="hidden text-xl font-semibold tracking-[-0.045em] text-[var(--text-dim)] @[900px]/timeline:block @[900px]/timeline:pl-16 @[900px]/timeline:text-3xl">
                 {item.title}
               </h3>
             </div>

@@ -23,6 +23,10 @@ export interface AssistantMessage {
   id: number;
   role: 'user' | 'assistant';
   content: string;
+  /** Client-side timestamps; optional so older saved chats still load. */
+  createdAt?: number;
+  readAt?: number;
+  editedAt?: number;
   offline?: boolean;
   sources?: KnowledgeSource[];
   streaming?: boolean;
@@ -52,6 +56,7 @@ export interface AssistantPageContext {
 
 interface SendOptions {
   skipUser?: boolean;
+  edited?: boolean;
 }
 
 /*  Historic storage keys are intentionally kept so existing saved chats and
@@ -368,7 +373,11 @@ export function useAssistant() {
 
   const push = useCallback((message: Omit<AssistantMessage, 'id'>) => {
     ensureActiveSession();
-    const full = { ...message, id: nextId++ };
+    const full: AssistantMessage = {
+      ...message,
+      createdAt: message.createdAt ?? Date.now(),
+      id: nextId++,
+    };
     messagesRef.current = [...messagesRef.current, full];
     setMessages(messagesRef.current);
   }, [ensureActiveSession]);
@@ -376,9 +385,16 @@ export function useAssistant() {
   const startAssistantMessage = useCallback(() => {
     ensureActiveSession();
     const id = nextId++;
+    const now = Date.now();
+    let lastUserIndex = -1;
+    messagesRef.current.forEach((message, index) => {
+      if (message.role === 'user') lastUserIndex = index;
+    });
     messagesRef.current = [
-      ...messagesRef.current,
-      { id, role: 'assistant', content: '', streaming: true, tools: [] },
+      ...messagesRef.current.map((message, index) =>
+        index === lastUserIndex && !message.readAt ? { ...message, readAt: now } : message,
+      ),
+      { id, role: 'assistant', content: '', streaming: true, tools: [], createdAt: now },
     ];
     setMessages([...messagesRef.current]);
     return id;
@@ -537,7 +553,13 @@ export function useAssistant() {
       const controller = new AbortController();
       abortRef.current = controller;
       setSending(true);
-      if (!options?.skipUser) push({ role: 'user', content });
+      if (!options?.skipUser) {
+        push({
+          role: 'user',
+          content,
+          ...(options?.edited ? { editedAt: Date.now() } : {}),
+        });
+      }
 
       const failCurrent = (message: string) => {
         const last = messagesRef.current[messagesRef.current.length - 1];

@@ -4,11 +4,11 @@ import * as Popover from '@radix-ui/react-popover';
 import { useState } from 'react';
 import { MoreHorizontal, FolderOpen, FileText, Mail, ArrowUpRight } from 'lucide-react';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
-import styles from './WorkspaceMenu.module.scss';
+import styles from './PortfolioMenu.module.scss';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 
 /** Compact navigation to portfolio destinations outside the workspace panels. */
-export default function WorkspaceMenu() {
+export default function PortfolioMenu() {
   const [open, setOpen] = useState(false);
   const { setOpen: setSidebarOpen } = useWorkspace();
   return (
