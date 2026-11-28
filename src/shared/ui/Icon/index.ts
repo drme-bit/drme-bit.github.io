@@ -44,6 +44,9 @@ export {
   FiClock,
   FiCode,
   FiGitCommit,
+  FiGitBranch,
+  FiSun,
+  FiMoon,
   FiStar,
   FiMenu,
   FiHome,
@@ -58,6 +61,7 @@ export {
 
 export {
   LuTriangle,
+  LuType,
 } from 'react-icons/lu';
 
 export {
@@ -78,6 +82,7 @@ export {
 
 export {
   SiReact,
+  SiNextdotjs,
   SiTypescript,
   SiJavascript,
   SiHtml5,

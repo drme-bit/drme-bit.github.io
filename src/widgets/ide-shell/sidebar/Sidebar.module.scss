@@ -1,6 +1,6 @@
 .sidebar {
   position: fixed;
-  inset: 8px 56px calc(var(--bottom-bar-height) + 8px) auto;
+  inset: 8px 56px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) auto;
   z-index: 1002;
   display: flex;
   min-height: 0;
@@ -31,7 +31,7 @@
   }
 
   @media (max-width: 1279px) {
-    inset: 52px 8px calc(var(--bottom-bar-height) + 8px);
+    inset: 52px 8px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter));
     width: auto;
     max-width: none;
     border: 1px solid var(--border);
@@ -44,7 +44,7 @@
 .resizeHandle {
   position: fixed;
   top: 8px;
-  bottom: calc(var(--bottom-bar-height) + 8px);
+  bottom: calc(var(--bottom-bar-height) + var(--shell-bottom-gutter));
   right: calc(56px + var(--panel-width, 408px));
   z-index: 1003;
   display: none;
@@ -936,7 +936,7 @@
     display: none;
   }
   .sidebar {
-    inset: 8px 56px calc(var(--bottom-bar-height) + 8px) 8px;
+    inset: 8px 56px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) 8px;
     width: auto;
     max-width: none;
     background: var(--bg);
@@ -962,9 +962,10 @@
   // Same dock as the desktop: always pinned to the right edge.
   .rail {
     inset: 0 0 var(--bottom-bar-height) auto;
-    width: 52px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 6px
+    width: var(--mobile-dock-width);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 4px
       max(10px, env(safe-area-inset-bottom, 0px));
+    gap: 5px;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -973,9 +974,12 @@
     touch-action: pan-y;
   }
 
+  .railTools { gap: 3px; }
+  .railSeparator { width: 20px; }
+
   // Windows sit next to the dock; the workspace slides off to the left.
   .sidebar {
-    inset: 8px 52px calc(var(--bottom-bar-height) + 8px) 8px;
+    inset: 8px var(--mobile-dock-width) calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) 8px;
     width: auto;
     max-width: none;
     border: 1px solid var(--border);

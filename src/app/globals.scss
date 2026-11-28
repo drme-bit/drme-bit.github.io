@@ -256,6 +256,10 @@
 
   // IDE-style shell: a flat status strip below the workspace, kept out of the dock.
   --bottom-bar-height: calc(28px + env(safe-area-inset-bottom, 0px));
+  // Gap between the workspace frame/panel bottom and the status strip.
+  --shell-bottom-gutter: 8px;
+  // Compact dock width on phones; everything else derives from it.
+  --mobile-dock-width: 44px;
 
   // ── Colors ─
   --bg: #0a0a0a;

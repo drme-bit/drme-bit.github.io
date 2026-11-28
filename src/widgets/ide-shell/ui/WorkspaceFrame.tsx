@@ -9,7 +9,7 @@ export function WorkspaceFrame() {
     <>
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed left-1 top-2 bottom-[calc(var(--bottom-bar-height)+8px)] z-[950] hidden rounded-[8px] border border-[var(--border)] transition-[right] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none xl:block xl:left-2"
+        className="pointer-events-none fixed left-1 top-2 bottom-[calc(var(--bottom-bar-height)+var(--shell-bottom-gutter))] z-[950] hidden rounded-[8px] border border-[var(--border)] transition-[right] duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none xl:block xl:left-2"
         style={
           {
             boxShadow: '0 0 0 100vmax var(--bg)',

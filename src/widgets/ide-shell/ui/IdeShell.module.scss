@@ -24,8 +24,8 @@
   @media (max-width: 767px) {
     position: fixed;
     top: 8px;
-    right: 60px;
-    bottom: calc(var(--bottom-bar-height) + 8px);
+    right: calc(var(--mobile-dock-width) + var(--shell-bottom-gutter));
+    bottom: calc(var(--bottom-bar-height) + var(--shell-bottom-gutter));
     left: 8px;
     z-index: 900;
     display: block;
