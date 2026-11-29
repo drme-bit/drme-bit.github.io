@@ -1,0 +1,10 @@
+/* The fixed footer is revealed progressively by scroll progress. */
+.footer {
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer {
+    transform: none !important;
+  }
+}

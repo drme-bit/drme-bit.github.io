@@ -15,7 +15,7 @@ const MIN_PANEL_WIDTH = 360;
 const MAX_PANEL_WIDTH = 640;
 const PANEL_WIDTH_KEY = 'drme-chat-panel-width-v1';
 
-export type SidebarPanel = 'assistant' | 'notifications' | 'explore' | 'settings';
+export type SidebarPanel = 'navigation' | 'assistant' | 'notifications' | 'explore' | 'settings';
 
 interface WorkspaceContextValue {
   open: boolean;
@@ -29,9 +29,9 @@ interface WorkspaceContextValue {
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
-/*  Global workspace dock state: navbar triggers, the mobile menu and the
-    assistant panel all talk to the same switch. The assistant lives inside
-    the workspace panel — nothing floats over the page.  */
+/*  Global workspace dock state: the rail, the mobile edge grip and the
+    assistant panel all talk to the same switch. Navigation and tools live
+    inside the same right-hand workspace panel — nothing floats over the page. */
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [open, setVisible] = useState(false);

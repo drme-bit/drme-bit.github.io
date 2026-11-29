@@ -37,7 +37,7 @@ export function Suggestions({
           aria-label={item.value ?? item.label}
           onClick={() => onSelect(item)}
           className={cn(
-            'inline-flex h-7 items-center gap-1 rounded-[4px] border border-transparent bg-transparent px-1.5 text-[0.7rem] text-[var(--text-secondary)] transition-colors hover:bg-transparent hover:text-[var(--text)] disabled:pointer-events-none disabled:opacity-50',
+            'inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 text-[0.76rem] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--glass-hover)] hover:text-[var(--text)] disabled:pointer-events-none disabled:opacity-50',
             itemClassName,
             item.className,
           )}

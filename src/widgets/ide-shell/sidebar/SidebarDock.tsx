@@ -16,7 +16,6 @@ import {
   MessageCircle,
   MessageSquarePlus,
   Pencil,
-  PanelRightClose,
   RotateCcw,
   Square,
   Terminal,
@@ -33,18 +32,18 @@ import {
   type AssistantModelId,
 } from '@/entities/assistant';
 import { profile } from '@/entities/profile';
-import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
+import { scrollToTarget, setScrollLocked } from '@/widgets/smooth-scrolling/lenisStore';
 import { Suggestions } from '@/shared/ui/agent-elements/Suggestions';
 import type { SuggestionItem } from '@/shared/ui/agent-elements/Suggestions';
 import { ThinkingTool } from '@/shared/ui/agent-elements/ThinkingTool';
-import AssistantAvatar from '@/widgets/assistant/AssistantAvatar';
+import { StreamingText } from '@/components/ui/streaming-text';
+import type { SuggestedPrompt } from '@/components/ui/streaming-text-utils/types';
 import AssistantMarkdown from '@/widgets/assistant/AssistantMarkdown';
-import { useAssistant } from '@/widgets/assistant/useAssistant';
+import { useAssistant, type AssistantMessage } from '@/widgets/assistant/useAssistant';
 import styles from './Sidebar.module.scss';
-import WorkspaceSettings from '@/widgets/workspace/WorkspaceSettings';
-import ExplorePanel from '@/widgets/workspace/ExplorePanel';
-import { Separator } from '@/shared/ui';
+import { ExplorePanel, PreferencesPanel } from '../panels';
 import SidebarRail from './SidebarRail';
+import SidebarNavigation from './SidebarNavigation';
 
 /*  Geist-style assistant: user messages are inverted pills, answers are
     plain rows (no bubbles), and the composer sends with an arrow button.
@@ -68,12 +67,31 @@ const STARTER_PROMPTS = [
   },
 ] as const;
 
-export default function WorkspaceSidebar() {
+function formatClock(timestamp?: number): string {
+  if (!timestamp) return '';
+  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(
+    timestamp,
+  );
+}
+
+function messageStamp(message: AssistantMessage, readAt: Record<number, number>): string {
+  const parts: string[] = [];
+  if (message.createdAt) {
+    parts.push(`${message.role === 'user' ? 'Sent' : 'Answered'} ${formatClock(message.createdAt)}`);
+  }
+  if (message.editedAt) parts.push(`Edited ${formatClock(message.editedAt)}`);
+  const read = message.readAt ?? (message.role === 'assistant' ? readAt[message.id] : undefined);
+  if (read) parts.push(`Read ${formatClock(read)}`);
+  return parts.join(' · ');
+}
+
+export default function SidebarDock() {
   const { open, setOpen, panel, panelWidth, setPanelWidth, openPanel } = useWorkspace();
   const { active } = useNav();
   const pathname = usePathname();
   const router = useRouter();
-  const [readIds, setReadIds] = useState<number[]>([]);
+  const [readAt, setReadAt] = useState<Record<number, number>>({});
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [showJump, setShowJump] = useState(false);
   const [commandIndex, setCommandIndex] = useState(0);
@@ -125,11 +143,53 @@ export default function WorkspaceSidebar() {
     (message) => message.role === 'assistant' && !message.streaming && !message.interrupted,
   );
   const completedKey = completed.map((message) => message.id).join(',');
-  const unread = completed.filter((message) => !readIds.includes(message.id)).length;
+  const unread = completed.filter((message) => !readAt[message.id]).length;
   const lastAssistantId = [...messages]
     .reverse()
     .find((message) => message.role === 'assistant' && !message.streaming)?.id;
   const activeSession = sessions.find((session) => session.id === activeSessionId);
+  const followUps = useMemo<SuggestedPrompt[]>(() => {
+    if (sending) return [];
+    const latest = [...messages]
+      .reverse()
+      .find((message) => message.role === 'assistant' && !message.streaming && message.content);
+    // Error/stopped replies should never spawn "what next?" suggestions.
+    if (!latest || latest.error || latest.interrupted) return [];
+
+    const items: SuggestedPrompt[] = [];
+    latest.sources?.slice(0, 2).forEach((source, index) => {
+      const prompt = `Tell me more about ${source.title}`;
+      items.push({ id: `source-${latest.id}-${index}`, label: prompt, value: `${prompt}.` });
+    });
+    if (pathname.startsWith('/projects')) {
+      items.push({
+        id: `project-${latest.id}`,
+        label: 'Compare this project with the others',
+        value: 'How does this project compare with your other work?',
+      });
+    } else if (pathname.startsWith('/blog')) {
+      items.push({
+        id: `blog-${latest.id}`,
+        label: 'Summarize the writing style',
+        value: 'Summarize the writing style across your posts.',
+      });
+    } else {
+      items.push({
+        id: `contact-${latest.id}`,
+        label: 'How can I get in touch?',
+        value: 'How can I get in touch with Vyacheslav?',
+      });
+    }
+    STARTER_PROMPTS.forEach((starter) => {
+      if (items.length >= 3) return;
+      items.push({
+        id: `starter-${latest.id}-${starter.label}`,
+        label: starter.label,
+        value: starter.prompt,
+      });
+    });
+    return items.slice(0, 3);
+  }, [messages, pathname, sending]);
   const commandQuery = draft.startsWith('/') && !/\s/.test(draft) ? draft : '';
   const commandMatches = useMemo(
     () => (commandQuery ? filterAssistantCommands(commandQuery) : []),
@@ -140,18 +200,22 @@ export default function WorkspaceSidebar() {
     ? `Quota reached · back in ~${quota.resetHours}h`
     : `${quota.remaining} of ${ASSISTANT_QUOTA_LIMIT} left today`;
   const quotaPercent = Math.round((quota.remaining / ASSISTANT_QUOTA_LIMIT) * 100);
-  const panelTitle =
-    panel === 'notifications'
-      ? 'Notifications'
-      : panel === 'explore'
-        ? 'On this page'
-        : 'Appearance';
 
   useEffect(() => {
     if (!assistantVisible) return;
     // Mark replies as seen only when their conversation is actually visible.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setReadIds(completedKey ? completedKey.split(',').map(Number) : []);
+    const ids = completedKey ? completedKey.split(',').map(Number) : [];
+    setReadAt((previous) => {
+      const next = { ...previous };
+      let changed = false;
+      ids.forEach((id) => {
+        if (!next[id]) {
+          next[id] = Date.now();
+          changed = true;
+        }
+      });
+      return changed ? next : previous;
+    });
   }, [assistantVisible, completedKey]);
 
   useEffect(() => {
@@ -182,18 +246,31 @@ export default function WorkspaceSidebar() {
     [],
   );
 
+  // On phones the panel is a bottom sheet, so the page behind it must not scroll.
+  useEffect(() => {
+    if (!open || !window.matchMedia('(max-width: 767px)').matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    setScrollLocked(true);
+    return () => {
+      document.body.style.overflow = previous;
+      setScrollLocked(false);
+    };
+  }, [open]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (
         (event.metaKey || event.ctrlKey) &&
         event.shiftKey &&
-        ['1', '2', '3', '4'].includes(event.key)
+        ['1', '2', '3', '4', '5'].includes(event.key)
       ) {
         event.preventDefault();
         if (event.key === '1') openPanel('assistant');
         if (event.key === '2') openPanel('notifications');
         if (event.key === '3') openPanel('explore');
         if (event.key === '4') openPanel('settings');
+        if (event.key === '5') openPanel('navigation');
         return;
       }
       if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key === 'Backspace') {
@@ -252,7 +329,8 @@ export default function WorkspaceSidebar() {
   const startNewConversation = () => {
     clear();
     setDraft('');
-    setReadIds([]);
+    setReadAt({});
+    setEditingId(null);
     inputRef.current?.focus({ preventScroll: true });
   };
 
@@ -273,9 +351,11 @@ export default function WorkspaceSidebar() {
     else if (command.action === 'copy') copyLatest();
   };
 
-  const submit = (raw: string) => {
+  const submit = (raw: string, options?: { edited?: boolean }) => {
     const text = raw.trim();
     if (!text || sending) return;
+    const edited = options?.edited ?? editingId !== null;
+    setEditingId(null);
 
     if (text.startsWith('/')) {
       const token = text.split(/\s+/)[0];
@@ -289,12 +369,13 @@ export default function WorkspaceSidebar() {
     setDraft('');
     stickRef.current = true;
     setShowJump(false);
-    void send(text, { pathname, sectionId: active.sectionId ?? undefined });
+    void send(text, { pathname, sectionId: active.sectionId ?? undefined }, { edited });
   };
 
   const editCurrentMessage = (id: number) => {
     const content = editMessage(id);
     if (content === null) return;
+    setEditingId(id);
     setDraft(content);
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   };
@@ -316,22 +397,7 @@ export default function WorkspaceSidebar() {
 
   return (
     <>
-      <SidebarRail
-        open={open}
-        panel={panel}
-        unread={unread}
-        dockRef={dockRef}
-        openPanel={openPanel}
-      />
-      <section
-        id="assistant"
-        aria-label="Portfolio workspace"
-        aria-hidden={!open}
-        inert={!open}
-        data-open={open}
-        className={styles.sidebar}
-        style={{ '--assistant-panel-width': `${panelWidth}px` } as CSSProperties}
-      >
+      {open && (
         <div
           role="separator"
           aria-label="Resize sidebar"
@@ -339,8 +405,9 @@ export default function WorkspaceSidebar() {
           aria-valuemin={360}
           aria-valuemax={640}
           aria-valuenow={panelWidth}
-          tabIndex={open ? 0 : -1}
+          tabIndex={0}
           className={styles.resizeHandle}
+          style={{ '--panel-width': `${panelWidth}px` } as CSSProperties}
           onPointerDown={(event) => {
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -348,7 +415,7 @@ export default function WorkspaceSidebar() {
           }}
           onPointerMove={(event) => {
             if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-            setPanelWidth(window.innerWidth - 56 - event.clientX);
+            setPanelWidth(window.innerWidth - 64 - event.clientX);
           }}
           onPointerUp={(event) => {
             event.currentTarget.releasePointerCapture(event.pointerId);
@@ -364,108 +431,119 @@ export default function WorkspaceSidebar() {
             }
           }}
         />
-        <header className={styles.sidebarHeader}>
-          <div className={styles.identity}>
-            <span className="truncate text-[13px] font-medium tracking-[-0.01em] text-[var(--text)]">
-              {panel === 'assistant' ? 'Assistant' : panelTitle}
-            </span>
-            {panel === 'assistant' && (
-              <span className={styles.headerSubtitle}>
+      )}
+      <SidebarRail
+        open={open}
+        panel={panel}
+        unread={unread}
+        dockRef={dockRef}
+        openPanel={openPanel}
+        setOpen={setOpen}
+      />
+      <button
+        type="button"
+        aria-label="Close panel"
+        tabIndex={-1}
+        data-open={open}
+        className={styles.sheetBackdrop}
+        onClick={() => setOpen(false)}
+      />
+      <section
+        id="assistant"
+        aria-label="Portfolio workspace"
+        aria-hidden={!open}
+        inert={!open}
+        data-open={open}
+        className={styles.sidebar}
+        style={{ '--assistant-panel-width': `${panelWidth}px` } as CSSProperties}
+      >
+        {panel === 'assistant' && (
+          <header className={styles.sidebarHeader}>
+            <div className={styles.identity}>
+              <span className={styles.contextTitle}>
                 {activeSession?.title ?? 'Portfolio helper'}
               </span>
-            )}
-          </div>
-          <div className={styles.headerActions}>
-            <details
-              ref={historyRef}
-              className={styles.historyMenu}
-              style={panel !== 'assistant' ? { display: 'none' } : undefined}
-            >
-              <summary
-                aria-label="Conversation history"
-                title="Saved conversations"
+            </div>
+            <div className={styles.headerActions}>
+              <details ref={historyRef} className={styles.historyMenu}>
+                <summary
+                  aria-label="Conversation history"
+                  title="Saved conversations"
+                  tabIndex={open ? undefined : -1}
+                  className={styles.headerAction}
+                >
+                  <History size={14} />
+                </summary>
+                <div className={styles.historyPopover}>
+                  <div className={styles.historyHeading}>
+                    <span>Saved conversations</span>
+                    <span>{sessions.length}</span>
+                  </div>
+                  {sessions.length === 0 ? (
+                    <p className={styles.historyEmpty}>Your conversations will appear here.</p>
+                  ) : (
+                    <ul className={styles.historyList}>
+                      {sessions.map((session) => (
+                        <li key={session.id} className={styles.historyRow}>
+                          <button
+                            type="button"
+                            data-active={session.id === activeSessionId}
+                            className={styles.historySelect}
+                            onClick={() => {
+                              switchSession(session.id);
+                              if (historyRef.current) historyRef.current.open = false;
+                            }}
+                          >
+                            <span>{session.title}</span>
+                            <time dateTime={new Date(session.updatedAt).toISOString()}>
+                              {new Intl.DateTimeFormat(undefined, {
+                                month: 'short',
+                                day: 'numeric',
+                              }).format(session.updatedAt)}
+                            </time>
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${session.title}`}
+                            title="Delete conversation"
+                            className={styles.historyDelete}
+                            onClick={() => deleteSession(session.id)}
+                          >
+                            <Trash size={13} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </details>
+              <button
+                type="button"
+                onClick={startNewConversation}
+                aria-label="Start a new conversation"
+                aria-keyshortcuts="Control Shift Backspace"
+                title="New conversation · Ctrl+Shift+Backspace"
                 tabIndex={open ? undefined : -1}
                 className={styles.headerAction}
               >
-                <History size={14} />
-              </summary>
-              <div className={styles.historyPopover}>
-                <div className={styles.historyHeading}>
-                  <span>Saved conversations</span>
-                  <span>{sessions.length}</span>
-                </div>
-                {sessions.length === 0 ? (
-                  <p className={styles.historyEmpty}>Your conversations will appear here.</p>
-                ) : (
-                  <ul className={styles.historyList}>
-                    {sessions.map((session) => (
-                      <li key={session.id} className={styles.historyRow}>
-                        <button
-                          type="button"
-                          data-active={session.id === activeSessionId}
-                          className={styles.historySelect}
-                          onClick={() => {
-                            switchSession(session.id);
-                            if (historyRef.current) historyRef.current.open = false;
-                          }}
-                        >
-                          <span>{session.title}</span>
-                          <time dateTime={new Date(session.updatedAt).toISOString()}>
-                            {new Intl.DateTimeFormat(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                            }).format(session.updatedAt)}
-                          </time>
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${session.title}`}
-                          title="Delete conversation"
-                          className={styles.historyDelete}
-                          onClick={() => deleteSession(session.id)}
-                        >
-                          <Trash size={13} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </details>
-            <button
-              type="button"
-              onClick={startNewConversation}
-              style={panel !== 'assistant' ? { display: 'none' } : undefined}
-              aria-label="Start a new conversation"
-              aria-keyshortcuts="Control Shift Backspace"
-              title="New conversation · Ctrl+Shift+Backspace"
-              tabIndex={open ? undefined : -1}
-              className={styles.headerAction}
-            >
-              <MessageSquarePlus size={15} />
-            </button>
-            <Separator
-              orientation="vertical"
-              className={styles.headerSeparator}
-              style={panel !== 'assistant' ? { display: 'none' } : undefined}
-            />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close sidebar panel"
-              aria-keyshortcuts="Escape"
-              title="Close panel · Esc"
-              tabIndex={open ? undefined : -1}
-              className={styles.headerAction}
-            >
-              <PanelRightClose size={17} />
-            </button>
-          </div>
-        </header>
+                <MessageSquarePlus size={15} />
+              </button>
+            </div>
+          </header>
+        )}
 
+        {panel === 'navigation' && (
+          <div className={styles.utilityBody} data-lenis-prevent>
+            <SidebarNavigation
+              onNavigate={() => {
+                if (!window.matchMedia('(min-width: 1280px)').matches) setOpen(false);
+              }}
+            />
+          </div>
+        )}
         {panel === 'settings' && (
           <div className={styles.utilityBody} data-lenis-prevent>
-            <WorkspaceSettings />
+            <PreferencesPanel />
           </div>
         )}
         {panel === 'explore' && (
@@ -484,7 +562,16 @@ export default function WorkspaceSidebar() {
                 title="Mark all as read"
                 aria-label="Mark all as read"
                 disabled={!unread}
-                onClick={() => setReadIds(completed.map((message) => message.id))}
+                onClick={() =>
+                  setReadAt((previous) => {
+                    const next = { ...previous };
+                    const now = Date.now();
+                    completed.forEach((message) => {
+                      if (!next[message.id]) next[message.id] = now;
+                    });
+                    return next;
+                  })
+                }
               >
                 <CheckCheck size={16} />
               </button>
@@ -510,7 +597,7 @@ export default function WorkspaceSidebar() {
                   key={message.id}
                   type="button"
                   className={styles.notification}
-                  data-unread={!readIds.includes(message.id)}
+                  data-unread={!readAt[message.id]}
                   onClick={() => {
                     openPanel('assistant');
                     stickRef.current = true;
@@ -538,7 +625,7 @@ export default function WorkspaceSidebar() {
             ref={listRef}
             onScroll={onListScroll}
             data-lenis-prevent
-            className="flex min-h-0 flex-1 touch-pan-y flex-col gap-5 overflow-y-auto overscroll-y-contain p-5 [-webkit-overflow-scrolling:touch]"
+            className={styles.messageList}
           >
             {quota.blocked && (
               <div
@@ -560,9 +647,6 @@ export default function WorkspaceSidebar() {
             {messages.length === 0 && !sending && (
               <div className={styles.emptyOverview}>
                 <div className={styles.overviewIntro}>
-                  <span className={styles.overviewAvatar}>
-                    <AssistantAvatar size={30} />
-                  </span>
                   <div>
                     <span className={styles.eyebrow}>ASSISTANT</span>
                     <h2>Good work starts with a good question.</h2>
@@ -623,9 +707,10 @@ export default function WorkspaceSidebar() {
                   key={message.id}
                   className={`${styles.messageGroup} animate-msg-in flex flex-col items-end`}
                 >
-                  <div className="max-w-[82%] rounded-[14px] rounded-br-[5px] bg-[var(--text)] px-4 py-3 text-[0.84rem] leading-[1.6] whitespace-pre-wrap text-[var(--bg)]">
+                  <div className={styles.userBubble}>
                     <AssistantMarkdown content={message.content} onAction={navigate} />
                   </div>
+                  <span className={styles.messageStamp}>{messageStamp(message, readAt)}</span>
                   <div className={styles.messageActions}>
                     <button
                       type="button"
@@ -642,12 +727,9 @@ export default function WorkspaceSidebar() {
               ) : (
                 <div
                   key={message.id}
-                  className={`${styles.messageGroup} animate-msg-in flex items-start gap-3 py-1`}
+                  className={`${styles.messageGroup} animate-msg-in py-1`}
                 >
-                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--accent-secondary)]">
-                    <AssistantAvatar size={17} />
-                  </span>
-                  <div className="min-w-0 flex-1 pt-px text-[0.875rem] leading-[1.72] text-[var(--text)]">
+                  <div className={styles.answerBody}>
                     {message.streaming && !message.content && (
                       <div className="flex min-h-7 items-center">
                         <ThinkingTool label={thinkingLabel} />
@@ -660,7 +742,7 @@ export default function WorkspaceSidebar() {
                       <p className="mt-2 text-xs text-[var(--text-secondary)]">Response stopped</p>
                     )}
                     {message.offline && (
-                      <span className="mt-1.5 inline-block rounded-full border border-[var(--border)] px-1.5 py-px text-[0.6rem] text-[var(--text-dim)]">
+                      <span className="mt-1.5 inline-block rounded-[4px] border border-[var(--border)] px-1.5 py-px text-[0.6rem] text-[var(--text-dim)]">
                         Answered from local portfolio context
                       </span>
                     )}
@@ -732,16 +814,22 @@ export default function WorkspaceSidebar() {
                       </div>
                     )}
                   </div>
+                  <span className={styles.messageStamp}>{messageStamp(message, readAt)}</span>
+                  {message.id === lastAssistantId && followUps.length > 0 && (
+                    <StreamingText
+                      text=""
+                      followUps={followUps}
+                      onFollowUp={(prompt) => submit(prompt.value ?? prompt.label)}
+                      className="max-w-full [&_button]:text-[var(--text-secondary)] [&_button:hover]:text-[var(--text)] [&_p]:text-[var(--text-secondary)]"
+                    />
+                  )}
                 </div>
               ),
             )}
 
             {sending && !hasAnswerContent && !streamingMessage && (
-              <div className={`${styles.messageGroup} animate-msg-in flex items-start gap-3 py-1`}>
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--accent-secondary)]">
-                  <AssistantAvatar size={17} />
-                </span>
-                <div className="flex min-h-7 min-w-0 flex-1 items-center">
+              <div className={`${styles.messageGroup} animate-msg-in py-1`}>
+                <div className="flex min-h-7 min-w-0 items-center">
                   <ThinkingTool label={thinkingLabel} />
                 </div>
               </div>
@@ -753,7 +841,8 @@ export default function WorkspaceSidebar() {
             onClick={jumpToLatest}
             aria-label="Scroll to latest messages"
             tabIndex={open && showJump ? undefined : -1}
-            className={`absolute bottom-24 left-1/2 flex size-8 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-dim)] shadow-[var(--shadow-md)] outline-none transition-all duration-200 hover:text-[var(--text)] focus-visible:text-[var(--text)] ${
+            style={{ bottom: 'calc(var(--composer-space) - 12px)', zIndex: 3 }}
+            className={`absolute left-1/2 flex size-8 -translate-x-1/2 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text-dim)] outline-none transition-all duration-200 hover:text-[var(--text)] focus-visible:text-[var(--text)] ${
               showJump ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0'
             }`}
           >
@@ -786,7 +875,7 @@ export default function WorkspaceSidebar() {
                 event.preventDefault();
                 submit(draft);
               }}
-              className="flex min-h-12 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-hover)] bg-transparent py-1.5 pr-1.5 pl-3.5 transition-colors focus-within:border-[var(--text-secondary)]"
+              className={styles.composerField}
             >
               <textarea
                 ref={inputRef}
@@ -829,15 +918,15 @@ export default function WorkspaceSidebar() {
                 }}
                 placeholder={
                   quota.blocked
-                    ? 'Daily quota reached — come back tomorrow'
-                    : 'Ask about Vyacheslav, or type / for commands'
+                    ? 'Quota reached — back tomorrow'
+                    : 'Ask a question, or / for commands'
                 }
                 aria-label="Message the assistant"
                 maxLength={2000}
                 autoComplete="off"
                 disabled={quota.blocked}
                 tabIndex={open ? undefined : -1}
-                className="min-h-8 max-h-36 min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[0.85rem] leading-5 text-[var(--text)] outline-none placeholder:text-[var(--text-ghost)] disabled:opacity-60"
+                className={styles.composerInput}
               />
               <button
                 type={sending ? 'button' : 'submit'}
@@ -846,7 +935,7 @@ export default function WorkspaceSidebar() {
                 aria-label={sending ? 'Stop response' : 'Send message'}
                 title={sending ? 'Stop response' : 'Send message'}
                 tabIndex={open ? undefined : -1}
-                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] bg-[var(--text)] text-[var(--bg)] outline-none transition-all hover:opacity-85 focus-visible:opacity-85 active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+                className={styles.sendButton}
               >
                 {sending ? <Square size={13} fill="currentColor" /> : <ArrowUp size={14} />}
               </button>

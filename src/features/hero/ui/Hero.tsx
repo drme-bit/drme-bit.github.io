@@ -1,7 +1,7 @@
 'use client';
 
 //React
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import {
@@ -17,7 +17,6 @@ import { TransitionLink } from '@/features/transitions';
 import useGithubStats from '@/shared/hooks/useGithubStats';
 import { TYPEWRITER_STRINGS } from '@/entities/hero';
 import { profile } from '@/entities/profile';
-import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 import { useWorkspace } from '@/app/providers/WorkspaceProvider';
 
 gsap.registerPlugin(CustomEase);
@@ -243,7 +242,7 @@ export default function Hero() {
 
             <p
               ref={taglineRef}
-              className="m-0 max-w-[30ch] font-mono text-[0.72rem] lowercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] max-md:text-[0.62rem]"
+              className="m-0 max-w-[30ch] font-mono text-[0.72rem] lowercase leading-relaxed tracking-[0.08em] text-[var(--text-secondary)] max-md:text-[0.7rem]"
             >
               {profile.location} · available · replies &lt; 24h
             </p>

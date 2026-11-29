@@ -13,6 +13,7 @@ import Reviews from '@/features/reviews/ui/Reviews';
 import Contacts from '@/features/contacts/ui/Contacts';
 import Footer from '@/widgets/footer/Footer';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
+import styles from './page.module.scss';
 
 const Scene = dynamic(() => import('@/widgets/scene/Scene'), { ssr: true });
 
@@ -69,7 +70,7 @@ function MainInner() {
 
   return (
     <>
-      <main className="relative z-10 pb-[340px] max-[700px]:pb-[300px]">
+      <main className="relative z-10 pb-[340px] max-[767px]:pb-0">
         <Scene />
 
         <Hero />
@@ -79,13 +80,13 @@ function MainInner() {
 
         <ProjectsPortal />
 
-        <div id="projects" className="projects-wrapper">
+        <div id="projects" className={styles.projectsWrapper}>
           <Projects />
         </div>
 
         <Reviews />
         <Contacts />
-        <span id="footer-reveal-trigger" aria-hidden="true" className="pointer-events-none absolute bottom-[340px] h-px w-px max-[700px]:bottom-[300px]" />
+        <span id="footer-reveal-trigger" aria-hidden="true" className="pointer-events-none absolute bottom-[340px] h-px w-px max-[767px]:hidden" />
       </main>
       <Footer />
     </>

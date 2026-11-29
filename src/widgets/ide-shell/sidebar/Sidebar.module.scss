@@ -1,6 +1,6 @@
 .sidebar {
   position: fixed;
-  inset: 70px 56px 8px auto;
+  inset: 8px 56px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) auto;
   z-index: 1002;
   display: flex;
   min-height: 0;
@@ -8,9 +8,8 @@
   overflow: hidden;
   width: var(--assistant-panel-width, 408px);
   max-width: calc(100vw - 64px);
-  padding-bottom: env(safe-area-inset-bottom);
-  border: 0;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--bg);
   box-shadow: none;
   opacity: 0;
@@ -32,22 +31,24 @@
   }
 
   @media (max-width: 1279px) {
-    inset: 52px 8px 8px;
+    inset: 52px 8px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter));
     width: auto;
     max-width: none;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 8px;
   }
 }
 
+// Desktop divider sits in the gap between the workspace and the window.
+// Keeping it outside the window means overflow:hidden never clips the grab zone.
 .resizeHandle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -7px;
-  z-index: 12;
+  position: fixed;
+  top: 8px;
+  bottom: calc(var(--bottom-bar-height) + var(--shell-bottom-gutter));
+  right: calc(56px + var(--panel-width, 408px));
+  z-index: 1003;
   display: none;
-  width: 14px;
+  width: 16px;
   cursor: col-resize;
   touch-action: none;
   outline: none;
@@ -55,14 +56,13 @@
   &::after {
     position: absolute;
     top: 50%;
-    left: 5px;
-    width: 3px;
-    height: 44px;
-    border-radius: 3px;
-    background: var(--text);
+    left: 50%;
+    width: 2px;
+    height: 40px;
+    border-radius: 2px;
+    background: var(--border-hover);
     content: '';
-    opacity: 1;
-    transform: translateY(-50%);
+    transform: translate(-50%, -50%);
     transition: background-color 140ms ease, height 140ms ease;
   }
 
@@ -70,19 +70,19 @@
   &:focus-visible::after,
   &[data-dragging='true']::after {
     background: var(--geist-focus);
-    height: 56px;
+    height: 52px;
   }
 }
 
 .sidebarHeader {
   display: flex;
-  height: 60px;
-  min-height: 60px;
+  height: 52px;
+  min-height: 52px;
   flex-shrink: 0;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--border-hover);
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .identity {
@@ -92,25 +92,24 @@
   flex-direction: column;
   gap: 2px;
 }
-.identity > span:first-child {
-  font-size: 12px;
-  letter-spacing: -0.01em;
-}
-.headerSubtitle {
+// No panel name in the header — only the live chat context.
+.contextTitle {
   overflow: hidden;
-  color: var(--text-dim);
-  font-size: 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .headerAction {
   display: flex;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   align-items: center;
   justify-content: center;
-  border-radius: 5px;
+  border-radius: 6px;
   color: var(--text-dim);
   cursor: pointer;
   &:hover,
@@ -150,7 +149,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
 }
 .historyHeading {
   display: flex;
@@ -225,17 +224,9 @@
   flex-shrink: 0;
   place-items: center;
 }
-.headerSeparator {
-  width: 1px;
-  height: 16px;
-  margin: 0 2px;
-  background: var(--border-hover);
-  opacity: 0.9;
-}
-
 .rail {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0 0 var(--bottom-bar-height) auto;
   // Keep rail labels above the expanded panel so they stay readable on hover.
   z-index: 1004;
   display: flex;
@@ -258,7 +249,14 @@
 
 }
 
+// Mobile-only backdrop. Hidden by default, enabled inside the 767px block.
+.sheetBackdrop {
+  display: none;
+}
+
 .assistantBody {
+  --composer-space: 146px;
+
   position: relative;
   display: flex;
   flex: 1;
@@ -268,6 +266,39 @@
   &[hidden] {
     display: none;
   }
+}
+
+// Claude-like reading rhythm: generous line height and clear air between turns.
+.messageList {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 24px 22px calc(var(--composer-space) + 12px);
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.userBubble {
+  max-width: 82%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  border-bottom-right-radius: 4px;
+  background: color-mix(in srgb, var(--text) 6%, var(--bg));
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.answerBody {
+  min-width: 0;
+  max-width: 68ch;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 @keyframes sidebar-content-in {
@@ -285,40 +316,28 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: 19px;
-  padding: 28px 6px;
+  gap: 24px;
+  padding: 32px 8px;
 }
 .overviewIntro {
   display: flex;
   align-items: flex-start;
   gap: 14px;
   h2 {
-    max-width: 270px;
-    margin: 5px 0 7px;
+    max-width: 290px;
+    margin: 6px 0 10px;
     color: var(--text);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 550;
     letter-spacing: -0.035em;
-    line-height: 1.28;
+    line-height: 1.3;
   }
   p {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 12px;
-    line-height: 1.6;
+    font-size: 13px;
+    line-height: 1.7;
   }
-}
-.overviewAvatar {
-  display: flex;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-elevated);
 }
 .eyebrow {
   color: var(--text-dim);
@@ -402,15 +421,91 @@
   }
 }
 .composerArea {
-  position: relative;
-  flex-shrink: 0;
-  padding: 14px 18px 16px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  padding: 32px 18px 18px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--bg) 88%, transparent) 28%,
+    var(--bg) 52%
+  );
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
 }
 .starters {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: -6px;
+  gap: 6px;
+  margin-top: -8px;
+}
+.composerField {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--border-hover);
+  border-radius: 8px;
+  background: transparent;
+  transition: border-color 160ms ease;
+
+  &:focus-within {
+    border-color: var(--text-secondary);
+  }
+}
+.composerInput {
+  min-width: 0;
+  min-height: 32px;
+  max-height: 160px;
+  flex: 1;
+  resize: none;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-dim);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+.sendButton {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  outline: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.85;
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
 }
 .commandMenu {
   position: absolute;
@@ -425,9 +520,9 @@
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background: var(--bg-elevated);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
 }
 .commandRow {
   display: flex;
@@ -473,11 +568,20 @@
   width: 100%;
   min-width: 0;
 }
+.messageStamp {
+  display: block;
+  margin-top: 9px;
+  color: var(--text-ghost);
+  font-family: var(--font-geist-mono);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
 .messageActions {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-top: 6px;
+  margin-top: 9px;
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -548,55 +652,6 @@
   flex-direction: column;
   gap: 4px;
 }
-.railSocials {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.socialButton {
-  position: relative;
-  display: flex;
-  width: 36px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  color: var(--text-dim);
-  text-decoration: none;
-  transition: color 140ms ease, background-color 140ms ease;
-  &:hover {
-    background: var(--glass-hover);
-    color: var(--text);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--geist-focus);
-    outline-offset: 1px;
-  }
-  &::after {
-    position: absolute;
-    right: calc(100% + 9px);
-    z-index: 5;
-    padding: 6px 9px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg-elevated);
-    color: var(--text);
-    content: attr(data-tooltip);
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(3px);
-    transition: opacity 120ms ease, transform 120ms ease;
-  }
-  &:hover::after,
-  &:focus-visible::after {
-    opacity: 1;
-    transform: none;
-  }
-}
 .railSeparator {
   width: 24px;
   height: 1px;
@@ -605,9 +660,6 @@
 }
 .railSpacer {
   flex: 1;
-}
-.socialSeparator {
-  display: flex;
 }
 .railFooter {
   margin: 0;
@@ -695,9 +747,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 2px 0;
+  padding: 12px 2px 0;
   color: var(--text-ghost);
-  font-size: 10px;
+  font-size: 11px;
 }
 .quotaGauge {
   display: block;
@@ -826,6 +878,7 @@
   align-items: center;
   justify-content: center;
   padding: 0;
+  color: var(--text-dim);
   cursor: pointer;
   border-radius: 8px;
   transition:
@@ -864,25 +917,11 @@
     opacity: 1;
     transform: none;
   }
-  &:hover .portrait {
-    transform: rotate(-8deg) translateY(-2px);
-  }
-}
-
-.portrait {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  color: var(--text-secondary);
-  transition: transform 180ms;
 }
 
 @media (max-width: 1279px) {
   .rail {
-    inset: 52px 0 8px auto;
+    inset: 52px 0 var(--bottom-bar-height) auto;
     width: 48px;
     padding: 10px 4px max(10px, env(safe-area-inset-bottom, 0px));
     border: 0;
@@ -897,25 +936,19 @@
     display: none;
   }
   .sidebar {
-    inset: 60px 56px 8px 8px;
+    inset: 8px 56px calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) 8px;
     width: auto;
     max-width: none;
     background: var(--bg);
-    border: 1px solid var(--border-hover);
-    border-radius: 12px;
-    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: none;
   }
   .launcher {
     width: 36px;
     height: 36px;
   }
   .railTools { flex-direction: column; gap: 4px; }
-  .railSocials {
-    display: none;
-  }
-  .socialSeparator {
-    display: none;
-  }
   .railSeparator {
     width: 24px;
     height: 1px;
@@ -926,34 +959,107 @@
 }
 
 @media (max-width: 767px) {
-  .sidebar {
-    inset: 60px 56px max(8px, env(safe-area-inset-bottom, 0px)) 8px;
-    max-width: none;
-    border: 1px solid var(--border-hover);
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    box-shadow: 0 18px 56px rgb(0 0 0 / 0.16);
-    backdrop-filter: blur(18px);
-  }
-  .resizeHandle { display: none; }
-  .sidebarHeader {
-    height: 56px;
-    min-height: 56px;
-    gap: 8px;
-    padding: 0 11px;
-    background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
-  }
-  .identity > span:first-child { font-size: 13px; }
-  .headerActions { gap: 1px; }
-  .headerAction { width: 30px; height: 30px; }
-  .assistantBody [data-lenis-prevent] {
-    padding: 12px;
-    -webkit-overflow-scrolling: touch;
+  // Same dock as the desktop: always pinned to the right edge.
+  .rail {
+    inset: 0 0 var(--bottom-bar-height) auto;
+    width: var(--mobile-dock-width);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 4px
+      max(10px, env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    transform: translateX(0);
     touch-action: pan-y;
   }
-  .composerArea { padding: 10px 10px max(10px, env(safe-area-inset-bottom, 0px)); }
-  .starters { gap: 2px; }
-  .composerMeta { gap: 6px; font-size: 9px; }
+
+  .railTools { gap: 3px; }
+  .railSeparator { width: 20px; }
+
+  // Windows sit next to the dock; the workspace slides off to the left.
+  .sidebar {
+    inset: 8px var(--mobile-dock-width) calc(var(--bottom-bar-height) + var(--shell-bottom-gutter)) 8px;
+    width: auto;
+    max-width: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: none;
+    backdrop-filter: none;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 180ms ease,
+      visibility 0s linear 320ms;
+
+    &[data-open='true'] {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+      transition:
+        transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 180ms ease,
+        visibility 0s linear 0s;
+    }
+
+    &[data-dragging='true'] {
+      transform: translateX(calc(100% * (1 - var(--panel-progress, 0))));
+      opacity: 1;
+      visibility: visible;
+      transition: none;
+    }
+  }
+
+  // Invisible click-catcher: tap outside closes the panel without dimming the page.
+  .sheetBackdrop {
+    position: fixed;
+    inset: 0 0 var(--bottom-bar-height);
+    z-index: 1001;
+    display: block;
+    background: transparent;
+    visibility: hidden;
+
+    &[data-open='true'] {
+      visibility: visible;
+    }
+  }
+
+  :global([data-sidebar-dragging='true']) .sheetBackdrop {
+    visibility: visible;
+  }
+
+  .resizeHandle { display: none; }
+  .sidebarHeader {
+    height: calc(52px + env(safe-area-inset-top, 0px));
+    min-height: calc(52px + env(safe-area-inset-top, 0px));
+    gap: 8px;
+    padding: env(safe-area-inset-top, 0px) 11px 0;
+    background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  }
+  .contextTitle { font-size: 13px; }
+  .headerActions { gap: 1px; }
+  .headerAction { width: 28px; height: 28px; }
+  .assistantBody { --composer-space: 128px; }
+  .messageList {
+    gap: 24px;
+    padding: 16px 14px calc(var(--composer-space) + 12px);
+  }
+  .userBubble {
+    padding: 11px 14px;
+    font-size: 13.5px;
+  }
+  .answerBody { font-size: 14.5px; }
+  .composerArea { padding: 20px 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+  .composerField {
+    min-height: 52px;
+    padding: 9px 9px 9px 13px;
+  }
+  .composerInput { font-size: 14.5px; }
+  .starters { gap: 4px; }
+  .composerMeta { gap: 6px; font-size: 10px; }
   .quotaGauge { width: 42px; flex-basis: 42px; }
 }
 
@@ -961,7 +1067,6 @@
   .resizeHandle { display: block; }
 }
 
-:global(.reduced-motion) .portrait,
 :global(.reduced-motion) .sidebar,
 :global(.reduced-motion) .assistantBody,
 :global(.reduced-motion) .utilityBody {
@@ -972,7 +1077,6 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .launcher,
-  .portrait,
   .assistantBody,
   .utilityBody {
     transition: none;
@@ -981,4 +1085,10 @@
   .sidebar {
     transform: none;
   }
+}
+
+// The assistant owns its focus language (tints/rings); the global accent
+// outline would read as an off-theme square inside it.
+.sidebar :focus-visible {
+  outline: none;
 }
