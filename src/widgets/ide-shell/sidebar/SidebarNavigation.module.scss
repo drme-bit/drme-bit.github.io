@@ -1,0 +1,251 @@
+.root {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px 12px 20px;
+  animation: sidebar-content-in 180ms ease-out both;
+}
+
+.search {
+  flex-shrink: 0;
+  padding: 0 4px;
+
+  > div {
+    width: 100% !important;
+  }
+
+  button[aria-label='Search'] {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+// The rail owns these shortcuts on larger screens; keep them only where the
+// rail is hidden.
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .mobileOnly {
+    display: flex;
+  }
+}
+
+.heading {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.groupSummary {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--glass-hover);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--geist-focus);
+    outline-offset: 1px;
+  }
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--text-dim);
+  transition: transform 160ms ease;
+
+  .group[open] & {
+    transform: rotate(90deg);
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--glass-hover);
+    color: var(--text);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--geist-focus);
+    outline-offset: -2px;
+  }
+
+  &[data-active='true'] {
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--text);
+  }
+}
+
+.homeRow {
+  @extend .row;
+
+  margin-bottom: 4px;
+}
+
+.rowIcon {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.row[data-active='true'] .rowIcon {
+  color: var(--text);
+}
+
+.rowText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowHint {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 10px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowArrow {
+  flex-shrink: 0;
+  color: var(--text-ghost);
+  opacity: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+  transform: translate(-2px, 2px);
+
+  .row:hover &,
+  .row:focus-visible &,
+  .row[data-active='true'] & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.socialLinks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.socialLink {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--text-dim);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--glass-hover);
+    color: var(--text);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--geist-focus);
+    outline-offset: 1px;
+  }
+}
+
+@keyframes sidebar-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: none) {
+  .rowArrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .chevron,
+  .rowArrow {
+    animation: none !important;
+    transition: none;
+  }
+}

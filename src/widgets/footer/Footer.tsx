@@ -3,12 +3,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TransitionLink } from '@/features/transitions';
-import { scrollToTop } from '@/widgets/smooth-scrolling/lenisStore';
 import {
   FiGithub,
   FiTwitter,
   FiLinkedin,
-  FiArrowUp,
   SiDiscord,
   GoHeartFill
 } from '@/shared/ui/Icon';
@@ -19,6 +17,7 @@ import {
   brandName,
   currentYear,
 } from './lib/data';
+import styles from './Footer.module.scss';
 
 /*  Minimal status-bar footer: wordmark, sitemap, local time, bare icons, top.  */
 
@@ -99,7 +98,7 @@ export function Footer() {
     <footer
       id="footer"
       role="contentinfo"
-      className="fixed inset-x-0 bottom-0 z-0 min-h-[340px] overflow-hidden bg-[var(--bg)] max-[767px]:static max-[767px]:z-auto max-[767px]:min-h-0 max-[767px]:border-t max-[767px]:border-[var(--border)] xl:inset-x-auto xl:left-0 xl:right-[var(--workspace-reserved-right)]"
+      className={`${styles.footer} fixed inset-x-0 bottom-0 z-0 min-h-[340px] overflow-hidden bg-[var(--bg)] max-[767px]:static max-[767px]:z-auto max-[767px]:min-h-0 max-[767px]:border-t max-[767px]:border-[var(--border)] xl:inset-x-auto xl:left-0 xl:right-[var(--workspace-reserved-right)]`}
     >
       <span
         aria-hidden="true"

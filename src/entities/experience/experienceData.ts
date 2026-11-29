@@ -51,7 +51,7 @@ const experienceData: ExperienceEntry[] = [
     ],
     tech: ['Python', 'Node.js', 'Telegram Bot API', 'Discord API'],
     gallery: [
-      { src: '/images/demonstration/kanban-demo.webp', alt: 'Kanban workflow automation demo' },
+      { src: '/images/demonstration/linear_board.webp', alt: 'Kanban workflow automation demo' },
       { src: '/images/demonstration/me-coding-demo.webp', alt: 'Coding session demo' },
     ],
   },
@@ -68,7 +68,7 @@ const experienceData: ExperienceEntry[] = [
     tech: ['Node.js', 'Express', 'REST'],
     gallery: [
       {
-        src: '/images/demonstration/jetbrains-ai-use-demo.webp',
+        src: '/images/demonstration/jetbrains_ai.webp',
         alt: 'IDE workflow demo',
       },
       { src: '/media/projects/bloxingbad/images/code-structure.webp', alt: 'Code structure' },

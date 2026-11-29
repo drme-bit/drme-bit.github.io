@@ -6,7 +6,7 @@ import { ModalProvider } from '@/app/providers/ModalProvider';
 import { ActivityProvider } from '@/app/providers/ActivityProvider';
 import { NavProvider } from '@/app/providers/NavProvider';
 import { WorkspaceProvider } from '@/app/providers/WorkspaceProvider';
-import { Workspace } from '@/widgets/workspace';
+import { IdeShell } from '@/widgets/ide-shell';
 import Cursor from '@/shared/ui/Cursor/Cursor';
 import { SmoothScrolling } from '@/widgets/smooth-scrolling/SmoothScrolling';
 import { LoadingCurtain } from '@/features/loading';
@@ -66,14 +66,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <NavProvider>
                 <WorkspaceProvider>
                   <PageTransitionProvider>
-                    <Workspace>
+                    <IdeShell>
                       <LoadingCurtain />
                       <TransitionLayer />
 
                       <Analytics />
                       <SpeedInsights />
                       <SmoothScrolling>{children}</SmoothScrolling>
-                    </Workspace>
+                    </IdeShell>
                     <Cursor />
                   </PageTransitionProvider>
                 </WorkspaceProvider>

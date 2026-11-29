@@ -143,6 +143,15 @@ export function NavProvider({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, [pageConfig, markSectionVisited]);
 
+  // Page-local nav config is registered by detail routes. Drop it as soon as
+  // the route stops being a project/blog detail page (the top bar used to do
+  // this before navigation moved into the sidebar).
+  useEffect(() => {
+    if (!pathname.includes('/projects/') && !pathname.includes('/blog/')) {
+      setPageConfig(null);
+    }
+  }, [pathname, setPageConfig]);
+
   const active = useMemo<NavActiveState>(
     () => ({
       routeId: resolveActiveRouteId(pathname, GLOBAL_NAV, pageConfig?.activeRouteId),

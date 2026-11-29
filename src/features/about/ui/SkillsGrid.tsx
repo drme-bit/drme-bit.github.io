@@ -4,6 +4,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { FiCode } from '@/shared/ui/Icon';
 import { GROUP_COLORS, ICON_MAP, SKILLS_DATA } from '@/entities/skill';
 import type { SkillData, SkillGroup } from '@/entities/skill';
+import styles from './SkillsGrid.module.scss';
 
 const BRAND_COLORS: Record<string, string> = {
   React: '#61DAFB',
@@ -157,7 +158,7 @@ export function SkillsGrid() {
         <ul
           aria-label="Technologies I work with"
           onPointerLeave={() => setHovered(null)}
-          className="skill-wall m-0 grid w-full max-w-[480px] list-none grid-cols-6 gap-1 p-0"
+          className={`${styles.wall} m-0 grid w-full max-w-[480px] list-none grid-cols-6 gap-1 p-0`}
         >
           {slots.map((skill, slot) => {
             if (!skill) {
@@ -165,7 +166,7 @@ export function SkillsGrid() {
                 <li
                   key={`slot-${slot}`}
                   aria-hidden="true"
-                  className="skill-slot aspect-square rounded-md"
+                  className={`${styles.slot} aspect-square rounded-md`}
                 />
               );
             }
@@ -182,11 +183,11 @@ export function SkillsGrid() {
                   } as CSSProperties
                 }
                 onPointerEnter={() => setHovered(skill.group)}
-                className={`skill-tile flex aspect-square items-center justify-center rounded-md border bg-[var(--card-bg)] transition-[opacity,border-color,background-color,transform] duration-300 ${
+                className={`${styles.tile} flex aspect-square items-center justify-center rounded-md border bg-[var(--card-bg)] transition-[opacity,border-color,background-color,transform] duration-300 ${
                   dim ? 'opacity-20' : 'opacity-100'
                 }`}
               >
-                <Icon className="skill-tile__icon" size={24} aria-hidden="true" />
+                <Icon className={styles.tileIcon} size={24} aria-hidden="true" />
                 <span className="sr-only">
                   {skill.name} — {skill.level} out of 5
                 </span>

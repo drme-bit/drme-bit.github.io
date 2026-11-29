@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Timeline } from '@/components/ui/timeline';
-import { Check } from '@/shared/ui/Icon';
+import { Check, FiChevronLeft, FiChevronRight } from '@/shared/ui/Icon';
 import { experienceData } from '@/entities/experience';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 
@@ -11,6 +12,126 @@ import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
     experienceData, plus a sticky times rail on the right.  */
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+type GalleryImage = { src: string; alt: string };
+
+/** One photo at a time, with crossfaded changes and a thumbnail filmstrip. */
+function ExperienceGallery({ items }: { items: GalleryImage[] }) {
+  const [active, setActive] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const pointerStart = useRef<number | null>(null);
+
+  if (items.length === 0) return null;
+
+  const activeItem = items[active] ?? items[0];
+  const fade = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const };
+  const go = (direction: number) =>
+    setActive((prev) => (prev + direction + items.length) % items.length);
+
+  return (
+    <div className="min-w-0">
+      <div
+        role="group"
+        aria-roledescription="gallery"
+        aria-label="Experience photos"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            go(-1);
+          } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            go(1);
+          }
+        }}
+        onDragStart={(event) => event.preventDefault()}
+        onPointerDown={(event) => {
+          if ((event.target as HTMLElement).closest('button')) return;
+          pointerStart.current = event.clientX;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={(event) => {
+          if (pointerStart.current === null) return;
+          const delta = event.clientX - pointerStart.current;
+          pointerStart.current = null;
+          if (Math.abs(delta) > 40) go(delta < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          pointerStart.current = null;
+        }}
+        className="group/image relative aspect-[1.6] touch-pan-y overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] max-[560px]:aspect-[1.25]"
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={activeItem.src}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.985 }}
+            transition={fade}
+            className="absolute inset-0"
+          >
+            <Image
+              src={activeItem.src}
+              alt={activeItem.alt}
+              fill
+              draggable={false}
+              sizes="(max-width: 680px) 90vw, (max-width: 1120px) 44vw, 28vw"
+              loading="lazy"
+              className="object-cover transition-transform duration-700 ease-out group-hover/image:scale-[1.035] motion-reduce:transition-none"
+            />
+          </motion.div>
+        </AnimatePresence>
+
+        {items.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() => go(-1)}
+              className="absolute top-1/2 left-2 z-10 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
+            >
+              <FiChevronLeft size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => go(1)}
+              className="absolute top-1/2 right-2 z-10 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
+            >
+              <FiChevronRight size={14} aria-hidden="true" />
+            </button>
+            <span className="absolute right-2 bottom-2 z-10 rounded-[4px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] text-[var(--text-dim)]">
+              {pad(active + 1)} / {pad(items.length)}
+            </span>
+          </>
+        )}
+      </div>
+
+      {items.length > 1 && (
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1 max-[560px]:gap-1.5">
+          {items.map((item, i) => (
+            <button
+              key={item.src}
+              type="button"
+              aria-label={`Show ${item.alt}`}
+              aria-pressed={i === active}
+              onClick={() => setActive(i)}
+              className={`relative aspect-[1.2/1] w-[76px] shrink-0 cursor-pointer overflow-hidden rounded-md border transition-[border-color,opacity] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] ${
+                i === active
+                  ? 'border-[var(--accent-secondary)] opacity-100'
+                  : 'border-[var(--border)] opacity-55 hover:border-[var(--border-hover)] hover:opacity-100'
+              }`}
+            >
+              <Image src={item.src} alt="" fill sizes="76px" loading="lazy" className="object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Experience() {
   const [activeI, setActiveI] = useState(0);
@@ -41,13 +162,13 @@ export default function Experience() {
       id="experience"
       className="relative isolate @container/experience flex flex-col pb-16 pt-12 max-[700px]:pb-12 max-[700px]:pt-8"
     >
-      <div className="relative mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-x-6 px-5 @[1120px]/experience:grid-cols-[minmax(0,1fr)_160px] @[1120px]/experience:pl-[9vw] @[1120px]/experience:pr-[3vw]">
+      <div className="relative mx-auto grid w-full max-w-[1800px] grid-cols-1 gap-x-6 px-5 @[1120px]/experience:grid-cols-[minmax(0,1fr)_140px] @[1120px]/experience:pl-[5vw] @[1120px]/experience:pr-[2vw]">
         <div className="min-w-0">
           <Timeline
             data={experienceData.map((e) => ({
               title: e.period,
             content: (
-              <article className="grid grid-cols-1 gap-5 rounded-lg bg-transparent p-3 sm:gap-6 sm:p-4 @[680px]/timeline-entry:grid-cols-[minmax(0,1.15fr)_minmax(240px,0.85fr)] @[680px]/timeline-entry:gap-8 @[680px]/timeline-entry:p-7">
+              <article className="grid grid-cols-1 gap-5 rounded-lg bg-transparent p-3 sm:gap-6 sm:p-4 @[680px]/timeline-entry:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.2fr)] @[680px]/timeline-entry:items-start @[680px]/timeline-entry:gap-8 @[680px]/timeline-entry:p-7">
                 <div className="min-w-0">
                   <p className="mb-1 text-[15px] font-semibold text-[var(--text)] md:text-base">
                     {e.role}
@@ -98,22 +219,7 @@ export default function Experience() {
                     </a>
                   )}
                 </div>
-                {e.gallery && e.gallery.length > 0 && (
-                  <div className="grid grid-cols-2 content-start gap-2 md:gap-2.5">
-                    {e.gallery.map((g, i) => (
-                      <Image
-                        key={g.src}
-                        src={g.src}
-                        alt={g.alt}
-                        width={700}
-                        height={500}
-                        sizes="(max-width: 768px) 44vw, 24vw"
-                        loading="lazy"
-                        className={`w-full rounded-md object-cover transition-transform duration-300 hover:scale-[1.02] ${i === 0 && e.gallery!.length % 2 === 1 ? 'col-span-2 aspect-[1.8/1]' : 'aspect-[1.2/1]'}`}
-                      />
-                    ))}
-                  </div>
-                )}
+                {e.gallery && e.gallery.length > 0 && <ExperienceGallery items={e.gallery} />}
               </article>
               ),
             }))}

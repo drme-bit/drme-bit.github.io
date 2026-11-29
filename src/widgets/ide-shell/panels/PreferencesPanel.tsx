@@ -3,9 +3,9 @@
 import { Check } from 'lucide-react';
 import { useTheme, THEMES, type FontSize } from '@/app/providers/ThemeProvider';
 import { Switch, Segmented } from '@/shared/ui';
-import styles from './WorkspaceSettings.module.scss';
+import styles from './PreferencesPanel.module.scss';
 
-export default function WorkspaceSettings() {
+export default function PreferencesPanel() {
   const settings = useTheme();
   return (
     <div className={styles.root}>

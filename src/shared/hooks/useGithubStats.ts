@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 interface GithubStats {
   repos: number;
   followers: number;
+  stars: number;
 }
 
 const CACHE_PREFIX = 'gh-stats:';
@@ -20,7 +21,13 @@ function readSession(username: string): GithubStats | null {
   try {
     if (typeof window === 'undefined') return null;
     const c = sessionStorage.getItem(CACHE_PREFIX + username);
-    return c ? (JSON.parse(c) as GithubStats) : null;
+    if (!c) return null;
+    const parsed = JSON.parse(c) as Partial<GithubStats>;
+    return {
+      repos: Number(parsed.repos) || 0,
+      followers: Number(parsed.followers) || 0,
+      stars: Number(parsed.stars) || 0,
+    };
   } catch {
     return null;
   }
@@ -35,10 +42,22 @@ function ensure(username: string): void {
     return;
   }
   inflight.add(username);
-  fetch(`https://api.github.com/users/${username}`)
-    .then((r) => (r.ok ? r.json() : Promise.reject()))
-    .then((d) => {
-      const s: GithubStats = { repos: d.public_repos, followers: d.followers };
+  Promise.all([
+    fetch(`https://api.github.com/users/${username}`),
+    fetch(`https://api.github.com/users/${username}/repos?per_page=100&type=owner`),
+  ])
+    .then(async ([userResponse, reposResponse]) => {
+      if (!userResponse.ok || !reposResponse.ok) throw new Error('GitHub request failed');
+      const user = (await userResponse.json()) as { public_repos?: number; followers?: number };
+      const repos = (await reposResponse.json()) as { stargazers_count?: number }[];
+      const stars = Array.isArray(repos)
+        ? repos.reduce((sum, repo) => sum + (Number(repo.stargazers_count) || 0), 0)
+        : 0;
+      const s: GithubStats = {
+        repos: Number(user.public_repos) || 0,
+        followers: Number(user.followers) || 0,
+        stars,
+      };
       memCache.set(username, s);
       try {
         sessionStorage.setItem(CACHE_PREFIX + username, JSON.stringify(s));
