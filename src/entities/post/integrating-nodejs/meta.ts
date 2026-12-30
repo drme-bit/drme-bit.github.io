@@ -5,6 +5,7 @@ const meta = {
   readTime: '5 min read',
   category: 'Backend',
   icon: 'Server',
+  coverImage: '/images/blog/integrating-nodejs.webp',
   excerpt:
     'Moving beyond static sites — adding a Node.js API layer for authentication, rate limiting, and server-side logic.',
   summary:

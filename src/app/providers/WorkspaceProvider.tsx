@@ -15,7 +15,7 @@ const MIN_PANEL_WIDTH = 360;
 const MAX_PANEL_WIDTH = 640;
 const PANEL_WIDTH_KEY = 'drme-chat-panel-width-v1';
 
-export type SidebarPanel = 'navigation' | 'assistant' | 'notifications' | 'explore' | 'settings';
+export type SidebarPanel = 'navigation' | 'assistant' | 'settings';
 
 interface WorkspaceContextValue {
   open: boolean;

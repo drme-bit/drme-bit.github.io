@@ -1,10 +1,48 @@
-import type { MouseEvent, ReactNode } from 'react';
+'use client';
+
+import { useState, type MouseEvent, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { resolveAssistantAction } from '@/entities/assistant';
 import styles from './AssistantMarkdown.module.scss';
 
 interface AssistantMarkdownProps {
   content: string;
+  streaming?: boolean;
   onAction?: (href: string) => void;
+}
+
+function MarkdownCodeBlock({ code, language }: { code: string; language: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  return (
+    <div className={styles.codeBlock}>
+      <div className={styles.codeHeader}>
+        <span className={styles.codeLang}>{language || 'code'}</span>
+        <button
+          type="button"
+          className={styles.codeCopy}
+          onClick={() => void handleCopy()}
+          aria-label={copied ? 'Copied code' : 'Copy code'}
+        >
+          {copied ? <Check size={12} /> : <Copy size={12} />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre>
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
 }
 
 type ActionHandler = (href: string) => void;
@@ -91,6 +129,7 @@ function renderBlocks(content: string, onAction?: ActionHandler): ReactNode[] {
   let listType: 'ul' | 'ol' | null = null;
   let quote: string[] = [];
   let code: string[] = [];
+  let codeLang = '';
   let inCode = false;
 
   const flushParagraph = () => {
@@ -130,18 +169,23 @@ function renderBlocks(content: string, onAction?: ActionHandler): ReactNode[] {
   };
 
   lines.forEach((line) => {
-    if (line.trim().startsWith('```')) {
+    const fence = line.trim().match(/^```(.*)$/);
+    if (fence) {
       if (inCode) {
         blocks.push(
-          <pre key={`code-${blocks.length}`}>
-            <code>{code.join('\n')}</code>
-          </pre>,
+          <MarkdownCodeBlock
+            key={`code-${blocks.length}`}
+            code={code.join('\n')}
+            language={codeLang}
+          />,
         );
         code = [];
+        codeLang = '';
       } else {
         flushParagraph();
         flushList();
         flushQuote();
+        codeLang = fence[1].trim();
       }
       inCode = !inCode;
       return;
@@ -195,9 +239,11 @@ function renderBlocks(content: string, onAction?: ActionHandler): ReactNode[] {
 
   if (inCode)
     blocks.push(
-      <pre key={`code-${blocks.length}`}>
-        <code>{code.join('\n')}</code>
-      </pre>,
+      <MarkdownCodeBlock
+        key={`code-${blocks.length}`}
+        code={code.join('\n')}
+        language={codeLang}
+      />,
     );
   flushParagraph();
   flushList();
@@ -205,8 +251,15 @@ function renderBlocks(content: string, onAction?: ActionHandler): ReactNode[] {
   return blocks;
 }
 
-export default function AssistantMarkdown({ content, onAction }: AssistantMarkdownProps) {
+export default function AssistantMarkdown({
+  content,
+  streaming = false,
+  onAction,
+}: AssistantMarkdownProps) {
   return (
-    <div className={styles.markdown}>{renderBlocks(normalizeMarkdown(content), onAction)}</div>
+    <div className={styles.markdown}>
+      {renderBlocks(normalizeMarkdown(content), onAction)}
+      {streaming && <span className={styles.streamingCaret} aria-hidden="true" />}
+    </div>
   );
 }

@@ -5,6 +5,7 @@ const meta = {
   readTime: '6 min read',
   category: 'Frontend',
   icon: 'Globe',
+  coverImage: '/images/blog/why-i-replaced-cobe.webp',
   excerpt:
     'cobe looked great in demos but fell apart in production. Here is what went wrong and why three-globe was the right call.',
   summary:

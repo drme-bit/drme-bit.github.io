@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState, useCallback } from 'react';
+import Image from 'next/image';
+import { useTheme } from '@/app/providers/ThemeProvider';
 import { useInView } from '@/shared/hooks/useInView';
 import {
   FiSend,
@@ -66,7 +68,7 @@ function FormField({
   const isError = Boolean(error && touched);
 
   const inputBase = [
-    'w-full resize-y rounded-md border bg-[var(--bg-elevated)] px-3 py-[0.72rem] font-sans text-[0.88rem] text-[var(--text)] transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[var(--text-ghost)] focus:border-[var(--text-dim)] focus:bg-[var(--bg)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--text)_8%,transparent)] focus:outline-none',
+    'w-full resize-y rounded-[6px] border bg-[var(--bg-elevated)] px-3 py-[0.7rem] font-sans text-[0.88rem] text-[var(--text)] transition-[border-color,background-color] duration-150 placeholder:text-[var(--text-dim)] focus:border-[var(--border-hover)] focus:bg-[var(--bg)] focus:outline-none',
     isError ? 'border-[var(--accent-danger)]' : 'border-[var(--border)]',
   ].join(' ');
 
@@ -78,7 +80,7 @@ function FormField({
       >
         {config.label}
         {config.required && (
-          <span className="ml-[0.2rem] text-[var(--accent-secondary)]" aria-hidden="true">
+          <span className="ml-[0.2rem] text-[var(--text-dim)]" aria-hidden="true">
             *
           </span>
         )}
@@ -145,9 +147,9 @@ function FormField({
         />
       )}
 
-      {config.maxLength && config.type !== 'select' && (
+      {config.maxLength && config.type !== 'select' && value.length >= config.maxLength * 0.75 && (
         <div
-          className={`pointer-events-none absolute bottom-[0.45rem] font-mono text-[0.52rem] text-[var(--text-ghost)] max-[767px]:text-[0.68rem] ${
+          className={`pointer-events-none absolute bottom-[0.45rem] font-mono text-[10px] text-[var(--text-dim)] ${
             config.type === 'textarea' ? 'right-[0.85rem]' : 'right-[0.7rem]'
           }`}
           aria-hidden="true"
@@ -341,23 +343,23 @@ function ContactForm() {
 
       <button
         type="submit"
-        className="group inline-flex min-h-11 cursor-pointer items-center justify-center gap-3 self-start border border-[var(--text)]  bg-[var(--text)] rounded-[var(--radius-sm)] px-5 py-2.5 text-[0.82rem] font-medium text-[var(--bg)] transition-[background-color,color] duration-200 hover:bg-transparent hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-55"
+        className="group inline-flex min-h-10 cursor-pointer items-center justify-center gap-2.5 self-start rounded-[6px] border border-[var(--text)] bg-[var(--text)] px-4 py-2 text-[13px] font-medium text-[var(--bg)] transition-[opacity,transform] duration-150 hover:opacity-88 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55"
         disabled={isSubmitting}
         aria-busy={isSubmitting}
       >
         {isSubmitting ? (
           <>
             <span className="inline-flex items-center justify-center" aria-hidden="true">
-              <FiLoader size={16} className="animate-spin" />
+              <FiLoader size={15} className="animate-spin" />
             </span>
-            <span>sending…</span>
+            <span>Sending…</span>
           </>
         ) : (
           <>
-            <span>send message</span>
+            <span>Send message</span>
             <FiSend
-              size={15}
-              className="transition-transform duration-200 group-hover:-rotate-45 group-hover:translate-x-0.5"
+              size={14}
+              className="transition-transform duration-150 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </>
@@ -560,22 +562,95 @@ function ContactAside() {
 }
 
 export default function Contacts() {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [sectionRef, isInView] = useInView<HTMLDivElement>({ threshold: 0.08 });
 
   return (
-    <section id="contact" className="relative z-10 border-t border-[var(--border)] bg-[var(--bg)]">
+    <section
+      id="contact"
+      className="relative z-10 overflow-x-clip border-t border-[var(--border)] bg-[var(--bg)]"
+    >
+      {/* Right-edge peeking hand-drawn portrait waving with a paper plane */}
+      <div className="pointer-events-none hidden xl:flex xl:flex-col xl:items-end xl:absolute xl:right-0 xl:bottom-0 xl:z-10 xl:w-[clamp(200px,17vw,255px)]">
+        <div
+          className="relative mr-5 mb-1 max-w-[165px] rotate-[1.5deg] select-none"
+          style={{
+            fontFamily: "'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Chalkboard SE', cursive",
+          }}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 180 76"
+            fill="none"
+            className="pointer-events-none absolute -inset-x-3 -inset-y-1.5 h-[calc(100%+20px)] w-[calc(100%+24px)] text-[var(--text)]"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M16 10 C 56 6, 128 7, 164 11 C 173 13, 175 24, 174 40 C 173 54, 168 60, 154 61 C 142 62, 134 62, 128 62 C 132 68, 137 72, 142 74 C 128 71, 118 66, 110 62 C 74 62, 34 61, 16 58 C 7 56, 6 44, 7 30 C 8 18, 10 11, 16 10 Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <p className="relative m-0 px-3 py-1.5 text-[16px] font-bold leading-tight text-[var(--text)]">
+            Say hi!
+          </p>
+        </div>
+
+        <div className="relative aspect-[683/1025] w-full">
+          <Image
+            src="/images/contact-peeking.png"
+            alt="Illustration of Vyacheslav waving with a folded paper plane"
+            fill
+            sizes="(max-width: 1440px) 210px, 255px"
+            className={`object-contain object-right-bottom select-none ${
+              isLight ? 'opacity-95' : 'invert opacity-90'
+            }`}
+          />
+        </div>
+      </div>
+
       <div
         ref={sectionRef}
-        className={`relative mx-auto w-full max-w-[1400px] px-[4vw] py-24 transition-[opacity,transform] duration-700 ease-out max-[700px]:px-5 max-[700px]:py-16 ${isInView ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
+        className={`relative mx-auto w-full max-w-[1400px] px-[4vw] py-24 transition-[opacity,transform] duration-700 ease-out max-[700px]:px-5 max-[700px]:py-16 xl:pr-[clamp(220px,19vw,275px)] ${isInView ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'}`}
       >
         <header className="mb-14 grid grid-cols-[minmax(0,1fr)_minmax(260px,0.65fr)] items-end gap-10 max-[760px]:mb-10 max-[760px]:grid-cols-1 max-[760px]:gap-5">
           <div>
             <p className="mb-4 text-[0.78rem] text-[var(--text-dim)]">
               A good conversation starts somewhere
             </p>
-            <h2 className="m-0 font-display text-[clamp(2.65rem,11vw,4rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-[var(--text)] sm:text-[clamp(3rem,7vw,6rem)]">
-              Let&apos;s talk.
-            </h2>
+            <div className="flex items-end gap-4">
+              <h2 className="m-0 font-display text-[clamp(2.65rem,11vw,4rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-[var(--text)] sm:text-[clamp(3rem,7vw,6rem)]">
+                Let&apos;s talk.
+              </h2>
+              {/* Hand-drawn paper plane & dotted trail */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 110 54"
+                width="92"
+                height="46"
+                fill="none"
+                className="mb-1 hidden shrink-0 text-[var(--text-secondary)] sm:block"
+              >
+                <path
+                  d="M4 46 C 22 42, 34 30, 48 26"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeDasharray="3.5 5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M54 24 L 102 8 L 76 44 L 68 29 L 54 24 Z M 102 8 L 68 29 L 69 40 L 76 34"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
           <p className="m-0 max-w-[42ch] text-[clamp(0.95rem,1.25vw,1.05rem)] leading-[1.75] text-[var(--text-secondary)]">
             Have a project in mind, a role to discuss, or just want to say hello? Send a note — I

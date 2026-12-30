@@ -5,6 +5,7 @@ const meta = {
   readTime: '4 min read',
   category: 'Dev',
   icon: '</>',
+  coverImage: '/images/blog/building-my-portfolio.webp',
   excerpt:
     "Decided to build a portfolio site from scratch instead of using templates. Here's what went into it.",
   summary:

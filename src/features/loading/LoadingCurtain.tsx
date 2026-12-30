@@ -69,7 +69,14 @@ export function LoadingCurtain() {
           { opacity: 0, scale: 0.96 },
           { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' },
         )
-        .to(path, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.08)
+        .to(path, { strokeDashoffset: 0, duration: 0.72, ease: 'power2.inOut' }, 0.06)
+        .fromTo(
+          `.${styles['logo-fills']}`,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.38, ease: 'power2.out' },
+          0.42,
+        )
+        .to(path, { opacity: 0, duration: 0.25, ease: 'power1.out' }, 0.62)
         .fromTo(
           `.${styles.brand}`,
           { opacity: 0, y: 7 },
@@ -122,7 +129,11 @@ export function LoadingCurtain() {
       <div className={styles.content}>
         <div className={styles.stage}>
           <div ref={logoRef} className={styles.logo}>
-            <LogoMark pathClassName={styles['logo-path']} pathRef={pathRef} />
+            <LogoMark
+              pathClassName={styles['logo-path']}
+              fillsClassName={styles['logo-fills']}
+              pathRef={pathRef}
+            />
           </div>
         </div>
         <div className={styles.brand}>

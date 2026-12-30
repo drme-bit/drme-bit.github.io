@@ -24,7 +24,7 @@ export const GLOBAL_NAV: NavItem[] = [
   {
     id: 'home',
     type: 'group',
-    label: 'home',
+    label: 'Home',
     icon: Home,
     href: '/',
     children: [
@@ -63,7 +63,7 @@ export const GLOBAL_NAV: NavItem[] = [
       {
         id: 'reviews-nav',
         type: 'section',
-        label: 'Leave a Review',
+        label: 'Reviews',
         targetId: 'reviews',
         icon: Message,
       },
@@ -79,7 +79,7 @@ export const GLOBAL_NAV: NavItem[] = [
   {
     id: 'projects',
     type: 'group',
-    label: 'projects',
+    label: 'Projects',
     icon: FolderClosed,
     href: '/projects',
     children: [
@@ -125,7 +125,7 @@ export const GLOBAL_NAV: NavItem[] = [
   {
     id: 'blog',
     type: 'group',
-    label: 'blog',
+    label: 'Blog',
     icon: BookOpen,
     href: '/blog',
     children: [
@@ -174,7 +174,7 @@ export const GLOBAL_NAV: NavItem[] = [
   {
     id: 'stats',
     type: 'route',
-    label: 'stats',
+    label: 'Stats',
     href: '/stats',
     icon: ChartActivity,
     match: 'exact',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { TransitionLink } from '@/features/transitions';
 import {
@@ -8,8 +8,9 @@ import {
   FiTwitter,
   FiLinkedin,
   SiDiscord,
-  GoHeartFill
+  GoHeartFill,
 } from '@/shared/ui/Icon';
+import { LogoMark } from '@/shared/ui/LogoMark/LogoMark';
 
 import {
   footerNavLinks,
@@ -19,7 +20,7 @@ import {
 } from './lib/data';
 import styles from './Footer.module.scss';
 
-/*  Minimal status-bar footer: wordmark, sitemap, local time, bare icons, top.  */
+/*  Minimal status-bar footer: wordmark, sitemap, bare icons.  */
 
 const SOCIAL_ICONS: Record<string, typeof FiGithub> = {
   GitHub: FiGithub,
@@ -28,28 +29,6 @@ const SOCIAL_ICONS: Record<string, typeof FiGithub> = {
   LinkedIn: FiLinkedin,
   Discord: SiDiscord,
 };
-
-function OdesaClock() {
-  const [time, setTime] = useState<string | null>(null);
-
-  useEffect(() => {
-    const format = () =>
-      new Date().toLocaleTimeString('en-GB', {
-        timeZone: 'Europe/Kyiv',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    setTime(format());
-    const id = setInterval(() => setTime(format()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <span aria-label={time ? `Local time in Odesa, ${time}` : 'Local time in Odesa'}>
-      Odesa {time ?? '––:––'}
-    </span>
-  );
-}
 
 export function Footer() {
   useEffect(() => {
@@ -86,11 +65,30 @@ export function Footer() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', updateReveal);
     mobile.addEventListener('change', updateReveal);
+
+    // Sidebar open/close (and drag-resize) reflow the workspace and move the
+    // reveal trigger without scrolling; keep the footer in sync with that.
+    const main = document.querySelector('[data-workspace-main]');
+    const root = document.querySelector('[data-workspace-root]');
+    const observer = main ? new ResizeObserver(updateReveal) : null;
+    if (main && observer) observer.observe(main);
+    const mutations = root
+      ? new MutationObserver(updateReveal)
+      : null;
+    if (root && mutations) {
+      mutations.observe(root, {
+        attributes: true,
+        attributeFilter: ['data-workspace-open', 'style'],
+      });
+    }
+
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updateReveal);
       mobile.removeEventListener('change', updateReveal);
+      observer?.disconnect();
+      mutations?.disconnect();
     };
   }, []);
 
@@ -98,7 +96,8 @@ export function Footer() {
     <footer
       id="footer"
       role="contentinfo"
-      className={`${styles.footer} fixed inset-x-0 bottom-0 z-0 min-h-[340px] overflow-hidden bg-[var(--bg)] max-[767px]:static max-[767px]:z-auto max-[767px]:min-h-0 max-[767px]:border-t max-[767px]:border-[var(--border)] xl:inset-x-auto xl:left-0 xl:right-[var(--workspace-reserved-right)]`}
+      data-workspace-footer=""
+      className={`${styles.footer} fixed z-0 min-h-[var(--footer-height)] overflow-hidden bg-[var(--bg)] max-[767px]:static max-[767px]:z-auto max-[767px]:min-h-0 max-[767px]:border-t max-[767px]:border-[var(--border)]`}
     >
       <span
         aria-hidden="true"
@@ -106,13 +105,16 @@ export function Footer() {
       >
         drme
       </span>
-      <div className="footer-inner relative z-10 mx-auto flex min-h-[340px] w-full max-w-[1400px] flex-wrap items-end gap-x-6 gap-y-3 px-[4vw] pb-6 pt-28 max-[767px]:min-h-0 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-x-4 max-[767px]:gap-y-3 max-[767px]:px-5 max-[767px]:pb-[calc(24px+env(safe-area-inset-bottom))] max-[767px]:pt-6">
+      <div className="footer-inner relative z-10 mx-auto flex min-h-[var(--footer-height)] w-full max-w-[1400px] flex-wrap items-end gap-x-6 gap-y-3 px-[4vw] pb-6 pt-28 max-[767px]:min-h-0 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-x-4 max-[767px]:gap-y-3 max-[767px]:px-5 max-[767px]:pb-[calc(24px+env(safe-area-inset-bottom))] max-[767px]:pt-6">
         <Link
           href="/"
           aria-label="Back to home"
-          className="font-mono text-[13px] font-semibold lowercase tracking-[0.14em] text-[var(--text)] no-underline transition-opacity hover:opacity-80"
+          className="inline-flex items-center gap-2 font-mono text-[13px] font-semibold lowercase tracking-[0.14em] text-[var(--text)] no-underline transition-opacity hover:opacity-80"
         >
-          drme<span className="text-accent">_</span>
+          <LogoMark aria-hidden="true" className="size-4 shrink-0" />
+          <span>
+            drme<span className="text-accent">_</span>
+          </span>
         </Link>
 
         <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] max-[767px]:hidden" />
@@ -137,7 +139,7 @@ export function Footer() {
 
         <div className="ml-auto flex items-center gap-4 max-[767px]:ml-0 max-[767px]:w-full max-[767px]:flex-wrap max-[767px]:gap-y-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.04em] text-[var(--text-dim)]">
-            Build with <GoHeartFill /> by drme
+            Built with <GoHeartFill /> by drme
           </span>
 
           <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] max-[767px]:hidden" />
@@ -159,12 +161,6 @@ export function Footer() {
               );
             })}
           </div>
-
-          <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] max-[767px]:hidden" />
-
-          <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--text-dim)]">
-            <OdesaClock />
-          </span>
         </div>
       </div>
     </footer>

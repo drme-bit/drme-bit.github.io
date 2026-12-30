@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from 'react';
 import styles from './TypingTest.module.scss';
 
 const STORAGE_KEY = 'drme_typing';
@@ -47,8 +47,12 @@ function pickWords(count: number, seed?: number): string[] {
 
 /*  Component ── */
 
+const subscribeNoop = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
 export default function TypingTest() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
   const [words, setWords] = useState(() => pickWords(50));
   const [typed, setTyped] = useState('');
   const [startTime, setStartTime] = useState<number | null>(null);
@@ -66,10 +70,6 @@ export default function TypingTest() {
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const saveBest = useCallback((wpm: number, accuracy: number, time: number) => {
     if (!best || wpm > best.wpm) {

@@ -3,239 +3,258 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { TransitionLink } from '@/features/transitions';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Copy,
+  ExternalLink,
+  Link2,
+  Maximize2,
+  Play,
+  X,
+} from 'lucide-react';
 import { FiGithub } from '@/shared/ui/Icon';
-import { Check, Code, Warning, External, ArrowLeft, ArrowRight } from '@/shared/ui/Icon';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { projects } from '@/features/projects/lib/registry';
 import { STATUS_META } from '@/features/projects/lib/constants';
 import type { Project } from '@/features/projects/lib/project-repository';
-import { NavLeaf, useNav } from '@/app/providers/NavProvider';
-import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
+import { useNav, type NavLeaf } from '@/app/providers/NavProvider';
 import { useActivity } from '@/app/providers/ActivityProvider';
-import CodeBlock from '@/shared/ui/CodeBlock/CodeBlock';
+import { profile } from '@/entities/profile';
+import { BurnIcon } from '@/widgets/assistant/BurnIcon';
+import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 
-gsap.registerPlugin(ScrollTrigger);
+const STATUS_DOT: Record<string, string> = {
+  ACTIVE: 'bg-[var(--accent-success)]',
+  PAUSED: 'bg-[var(--accent-warm)]',
+  DEPRECATED: 'bg-[var(--text-dim)]',
+};
 
-interface ContentSection {
-  id: string;
-  label: string;
-  type: string;
-  body?: string | string[];
-  items?: unknown[];
-  cards?: { title: string; icon?: React.ComponentType<{ size?: number }>; body: string }[];
+interface ParsedOverviewBlock {
+  type: 'p' | 'ul';
+  text?: string;
+  items?: string[];
 }
 
-function splitParagraphs(text: string | undefined | null): string[] {
-  if (!text) return [];
-  return String(text)
+function parseOverviewBlocks(raw: string | undefined | null): ParsedOverviewBlock[] {
+  if (!raw) return [];
+  const blocks: ParsedOverviewBlock[] = [];
+  const chunks = String(raw)
+    .replace(/\r\n/g, '\n')
     .split(/\n\s*\n+/)
-    .map((part) => part.trim())
+    .map((c) => c.trim())
     .filter(Boolean);
+
+  for (const chunk of chunks) {
+    const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
+    const bulletLines = lines.filter((l) => /^[•\-*]\s+/.test(l));
+    if (bulletLines.length > 0 && bulletLines.length === lines.length) {
+      blocks.push({
+        type: 'ul',
+        items: bulletLines.map((l) => l.replace(/^[•\-*]\s+/, '')),
+      });
+    } else if (bulletLines.length > 0) {
+      const intro: string[] = [];
+      const bullets: string[] = [];
+      for (const line of lines) {
+        if (/^[•\-*]\s+/.test(line)) bullets.push(line.replace(/^[•\-*]\s+/, ''));
+        else intro.push(line);
+      }
+      if (intro.length > 0) blocks.push({ type: 'p', text: intro.join(' ') });
+      if (bullets.length > 0) blocks.push({ type: 'ul', items: bullets });
+    } else {
+      blocks.push({ type: 'p', text: lines.join(' ') });
+    }
+  }
+  return blocks;
 }
 
-function buildDefaultSections(project: Project): ContentSection[] {
-  const sections: ContentSection[] = [];
-
-  const overviewSource = project.fullDesc || project.desc;
-  if (overviewSource) {
-    sections.push({
-      id: 'overview',
-      label: 'Overview',
-      type: 'text',
-      body: splitParagraphs(overviewSource),
-    });
-  }
-
-  if (Array.isArray(project.stages) && project.stages.length > 0) {
-    sections.push({
-      id: 'stages',
-      label: 'Development',
-      type: 'timeline',
-      items: project.stages,
-    });
-  }
-
-  if (Array.isArray(project.features) && project.features.length > 0) {
-    sections.push({
-      id: 'features',
-      label: 'Features',
-      type: 'list',
-      items: project.features,
-    });
-  }
-
-  if (project.architecture || project.challenges) {
-    sections.push({
-      id: 'architecture',
-      label: 'Architecture',
-      type: 'cards',
-      cards: [
-        project.architecture
-          ? { title: 'System Design', icon: Code, body: project.architecture }
-          : null,
-        project.challenges
-          ? { title: 'Challenges', icon: Warning, body: project.challenges }
-          : null,
-      ].filter(Boolean) as ContentSection['cards'],
-    });
-  }
-
-  if (Array.isArray(project.images) && project.images.length > 0) {
-    sections.push({
-      id: 'gallery',
-      label: 'Gallery',
-      type: 'gallery',
-      items: project.images,
-    });
-  }
-
-  if (project.plans) {
-    sections.push({
-      id: 'plans',
-      label: 'Plans',
-      type: 'text',
-      body: splitParagraphs(project.plans),
-    });
-  }
-
-  return sections;
+function OpenAiGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="currentColor" aria-hidden="true">
+      <path d="M22.282 9.821a5.985 5.985 0 0 0-.516-4.91 6.046 6.046 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a5.985 5.985 0 0 0-3.998 2.9 6.046 6.046 0 0 0 .743 7.097 5.98 5.98 0 0 0 .51 4.911 6.051 6.051 0 0 0 6.515 2.9A5.985 5.985 0 0 0 13.26 24a6.056 6.056 0 0 0 5.772-4.206 5.99 5.99 0 0 0 3.997-2.9 6.056 6.056 0 0 0-.747-7.073ZM13.26 22.43a4.476 4.476 0 0 1-2.876-1.04l.141-.081 4.779-2.758a.795.795 0 0 0 .392-.681v-6.737l2.02 1.168a.071.071 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494ZM3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085 4.783 2.759a.771.771 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646ZM2.34 7.896a4.485 4.485 0 0 1 2.366-1.973V11.6a.766.766 0 0 0 .388.676l5.815 3.355-2.02 1.168a.076.076 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872Zm16.597 3.855-5.833-3.387L15.119 7.2a.076.076 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667Zm2.01-3.023-.141-.085-4.774-2.782a.776.776 0 0 0-.785 0L9.409 9.23V6.897a.066.066 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66Zm-12.64 4.135-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.795.795 0 0 0-.393.681Zm1.097-2.365 2.602-1.5 2.607 1.5v2.999l-2.597 1.5-2.607-1.5Z" />
+    </svg>
+  );
 }
 
-function useIsMobile(breakpoint = 700) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia(`(max-width: ${breakpoint}px)`).matches
-      : false,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, [breakpoint]);
-  return isMobile;
-}
-
-function GalleryCarousel({ images }: { images: string[] }) {
-  const [current, setCurrent] = useState(0);
-  const [fullscreen, setFullscreen] = useState<string | null>(null);
-  const isMobile = useIsMobile();
-
-  const prev = useCallback(
-    () => setCurrent((c) => (c === 0 ? images.length - 1 : c - 1)),
-    [images.length],
-  );
-  const next = useCallback(
-    () => setCurrent((c) => (c === images.length - 1 ? 0 : c + 1)),
-    [images.length],
-  );
-
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
-      if (e.key === 'Escape') setFullscreen(null);
-    };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [prev, next]);
-
-  const handleImgClick = isMobile ? undefined : () => setFullscreen(images[current] || images[0]);
-
-  const mainImg = (src: string, onClick?: () => void) => (
-    <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)]">
-      <Image
-        src={src}
-        alt=""
-        width={1200}
-        height={800}
-        sizes="(max-width: 700px) 100vw, 800px"
-        className="h-auto w-full cursor-zoom-in object-cover"
-        onClick={onClick}
+function ClaudeGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" aria-hidden="true">
+      <path
+        d="M12 2.2v19.6M3.5 7.1l17 9.8M3.5 16.9l17-9.8M7.1 3.5l9.8 17M16.9 3.5l-9.8 17"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
       />
-    </div>
+    </svg>
   );
+}
 
-  if (images.length === 1) {
-    return (
-      <div>
-        {mainImg(images[0], handleImgClick)}
-        {!isMobile && fullscreen && (
-          <div
-            className="fixed inset-0 z-[1100] flex cursor-zoom-out items-center justify-center bg-black/85 p-4 backdrop-blur-sm lg:p-10"
-            onClick={() => setFullscreen(null)}
-          >
-            <Image
-              src={fullscreen}
-              alt=""
-              width={1600}
-              height={1200}
-              sizes="92vw"
-              className="max-h-full w-auto max-w-full rounded-[var(--radius-md)] object-contain"
-            />
-          </div>
-        )}
-      </div>
-    );
-  }
+type MediaItem = { type: 'image'; src: string } | { type: 'video'; src: string };
+
+function ProjectShowcase({
+  title,
+  images,
+  video,
+}: {
+  title: string;
+  images: string[];
+  video?: string | null;
+}) {
+  const mediaItems = useMemo<MediaItem[]>(() => {
+    const items: MediaItem[] = images.map((src) => ({ type: 'image', src }));
+    if (video) items.push({ type: 'video', src: video });
+    return items;
+  }, [images, video]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+
+  const safeIndex = activeIndex < mediaItems.length ? activeIndex : 0;
+  const activeItem = mediaItems[safeIndex];
+
+  const stepPrev = useCallback(() => {
+    setActiveIndex((idx) => (idx <= 0 ? mediaItems.length - 1 : idx - 1));
+  }, [mediaItems.length]);
+
+  const stepNext = useCallback(() => {
+    setActiveIndex((idx) => (idx >= mediaItems.length - 1 ? 0 : idx + 1));
+  }, [mediaItems.length]);
+
+  useEffect(() => {
+    if (!lightboxSrc) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightboxSrc(null);
+      if (event.key === 'ArrowLeft') stepPrev();
+      if (event.key === 'ArrowRight') stepNext();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxSrc, stepPrev, stepNext]);
+
+  if (mediaItems.length === 0 || !activeItem) return null;
 
   return (
-    <div>
-      <div className="group relative">
-        {mainImg(images[current], handleImgClick)}
-        <button
-          type="button"
-          onClick={prev}
-          aria-label="Previous image"
-          className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-black/60 text-white opacity-0 outline-none transition-all duration-200 group-hover:opacity-100 hover:bg-black/80 focus-visible:opacity-100 max-[700px]:opacity-100"
-        >
-          <ArrowLeft size={15} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          aria-label="Next image"
-          className="absolute top-1/2 right-3 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-black/60 text-white opacity-0 outline-none transition-all duration-200 group-hover:opacity-100 hover:bg-black/80 focus-visible:opacity-100 max-[700px]:opacity-100"
-        >
-          <ArrowRight size={15} aria-hidden="true" />
-        </button>
-        <span className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2 py-0.5 font-mono text-[0.62rem] text-white/80">
-          {current + 1} / {images.length}
-        </span>
+    <div className="flex flex-col gap-2.5">
+      <div className="group relative aspect-[16/9] w-full overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]">
+        {activeItem.type === 'video' ? (
+          <video
+            key={activeItem.src}
+            src={activeItem.src}
+            controls
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <>
+            <Image
+              key={activeItem.src}
+              src={activeItem.src}
+              alt={`${title} — view ${safeIndex + 1}`}
+              fill
+              priority={safeIndex === 0}
+              sizes="(max-width: 1024px) 100vw, 760px"
+              className="cursor-zoom-in object-cover"
+              onClick={() => setLightboxSrc(activeItem.src)}
+            />
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(activeItem.src)}
+              aria-label="Expand image"
+              className="absolute top-3 right-3 flex size-7 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/55 text-white/85 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/75 hover:text-white focus-visible:opacity-100"
+            >
+              <Maximize2 size={13} aria-hidden="true" />
+            </button>
+          </>
+        )}
+
+        {mediaItems.length > 1 && activeItem.type === 'image' && (
+          <>
+            <button
+              type="button"
+              onClick={stepPrev}
+              aria-label="Previous preview"
+              className="absolute top-1/2 left-3 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/55 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/75 focus-visible:opacity-100 max-sm:opacity-100"
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={stepNext}
+              aria-label="Next preview"
+              className="absolute top-1/2 right-3 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/55 text-white opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/75 focus-visible:opacity-100 max-sm:opacity-100"
+            >
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
-      <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
-        {images.map((src, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => setCurrent(i)}
-            aria-label={`Image ${i + 1}`}
-            aria-pressed={i === current}
-            className={`relative h-[52px] w-[80px] shrink-0 cursor-pointer overflow-hidden rounded-[var(--radius-sm)] border outline-none transition-all ${
-              i === current
-                ? 'border-[var(--accent-secondary)]'
-                : 'border-[var(--border)] opacity-55 hover:opacity-100'
-            }`}
-          >
-            <Image src={src} alt="" width={128} height={88} className="h-full w-full object-cover" />
-          </button>
-        ))}
-      </div>
-      {!isMobile && fullscreen && (
+
+      {mediaItems.length > 1 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {mediaItems.map((item, idx) => {
+            const selected = idx === safeIndex;
+            return (
+              <button
+                key={`${item.type}-${item.src}`}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                aria-label={item.type === 'video' ? 'Demo video' : `Screenshot ${idx + 1}`}
+                aria-pressed={selected}
+                className={`relative h-12 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[6px] border bg-[var(--bg-elevated)] transition-all ${
+                  selected
+                    ? 'border-[var(--text)] opacity-100'
+                    : 'border-[var(--border)] opacity-55 hover:border-[var(--border-hover)] hover:opacity-90'
+                }`}
+              >
+                {item.type === 'video' ? (
+                  <span className="flex h-full w-full items-center justify-center gap-1 font-mono text-[10px] font-medium text-[var(--text)]">
+                    <Play size={11} className="fill-current" aria-hidden="true" />
+                    Demo
+                  </span>
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {lightboxSrc && (
         <div
-          className="fixed inset-0 z-[1100] flex cursor-zoom-out items-center justify-center bg-black/85 p-4 backdrop-blur-sm lg:p-10"
-          onClick={() => setFullscreen(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} preview`}
+          onClick={() => setLightboxSrc(null)}
+          className="fixed inset-0 z-[1100] flex cursor-zoom-out items-center justify-center bg-black/88 p-4 backdrop-blur-xs md:p-10"
         >
+          <button
+            type="button"
+            onClick={() => setLightboxSrc(null)}
+            aria-label="Close preview"
+            className="absolute top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/60 text-white hover:bg-black/80"
+          >
+            <X size={16} />
+          </button>
           <Image
-            src={fullscreen}
-            alt=""
+            src={lightboxSrc}
+            alt={title}
             width={1600}
-            height={1200}
-            sizes="92vw"
-            className="max-h-full w-auto max-w-full rounded-[var(--radius-md)] object-contain"
+            height={1000}
+            sizes="94vw"
+            className="max-h-[88vh] w-auto max-w-full rounded-[8px] border border-white/10 object-contain"
           />
         </div>
       )}
@@ -243,107 +262,63 @@ function GalleryCarousel({ images }: { images: string[] }) {
   );
 }
 
-function renderSectionContent(section: ContentSection) {
-  if (section.type === 'timeline' && Array.isArray(section.items)) {
-    return (
-      <div className="flex flex-col">
-        {section.items.map((stage, i) => {
-          const s = stage as { title: string; duration?: string; desc: string };
-          const last = i === section.items!.length - 1;
-          return (
-            <div key={s.title || i} className="relative flex gap-4 pb-8 last:pb-0">
-              {!last && (
-                <span aria-hidden="true" className="absolute top-7 bottom-0 left-[7px] w-px bg-[var(--border)]" />
-              )}
-              <span
-                aria-hidden="true"
-                className="mt-1 size-[15px] shrink-0 rounded-full border-2 border-[var(--accent-secondary)] bg-[var(--bg)]"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h3 className="m-0 text-[1rem] font-semibold text-foreground">{s.title}</h3>
-                  {s.duration && (
-                    <span className="font-mono text-[0.62rem] text-[var(--text-ghost)]">{s.duration}</span>
-                  )}
-                </div>
-                <p className="m-0 mt-1.5 max-w-[68ch] text-[0.86rem] leading-[1.7] text-muted-foreground">
-                  {s.desc}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+function formatProjectAsMarkdown(project: Project, statusLabel: string): string {
+  const lines: string[] = [
+    `# ${project.title}`,
+    '',
+    `Status: ${statusLabel}`,
+    ...(project.techNames.length > 0 ? [`Stack: ${project.techNames.join(', ')}`] : []),
+    ...(project.url && project.url !== '#' ? [`Live: ${project.url}`] : []),
+    ...(project.repo ? [`Repository: ${project.repo}`] : []),
+    '',
+    `> ${project.desc}`,
+  ];
+
+  if (project.fullDesc) {
+    lines.push('', '## Overview', '', project.fullDesc);
+  }
+  if (project.features.length > 0) {
+    lines.push('', '## Key Features', '', ...project.features.map((f) => `- ${f}`));
+  }
+  if (project.architecture) {
+    lines.push('', '## System Architecture', '', project.architecture);
+  }
+  if (project.challenges) {
+    lines.push('', '## Engineering Challenges', '', project.challenges);
+  }
+  if (project.stages.length > 0) {
+    lines.push(
+      '',
+      '## Development Phases',
+      '',
+      ...project.stages.map(
+        (s) => `### ${s.title}${s.duration ? ` (${s.duration})` : ''}\n${s.desc}`,
+      ),
     );
   }
-
-  if (section.type === 'list' && Array.isArray(section.items)) {
-    return (
-      <ul className="m-0 grid list-none gap-x-8 gap-y-2.5 p-0 sm:grid-cols-2">
-        {section.items.map((item) => (
-          <li key={String(item)} className="flex items-start gap-2.5 text-[0.86rem] leading-[1.6] text-[var(--text-secondary)]">
-            <Check size={14} aria-hidden="true" className="mt-1 shrink-0 text-[var(--accent-secondary)]" />
-            <span>{String(item)}</span>
-          </li>
-        ))}
-      </ul>
-    );
+  if (project.plans) {
+    lines.push('', '## Roadmap & Next Steps', '', project.plans);
   }
 
-  if (section.type === 'cards' && Array.isArray(section.cards)) {
-    return (
-      <div className="grid gap-3 sm:grid-cols-2">
-        {section.cards.map((card, i) => {
-          const CardIcon = card.icon || Code;
-          return (
-            <div key={card.title || i} className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
-              <p className="m-0 flex items-center gap-2 text-[0.9rem] font-semibold text-foreground">
-                <CardIcon size={15} aria-hidden="true" className="text-[var(--accent-secondary)]" />
-                {card.title}
-              </p>
-              <p className="m-0 mt-2 text-[0.84rem] leading-[1.7] text-muted-foreground">{card.body}</p>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-
-  if (section.type === 'gallery' && Array.isArray(section.items)) {
-    return <GalleryCarousel images={section.items as string[]} />;
-  }
-
-  if (section.type === 'text') {
-    return (
-      <div className="flex max-w-[68ch] flex-col gap-4">
-        {splitParagraphs(
-          Array.isArray(section.body) ? section.body.join('\n\n') : section.body,
-        ).map((paragraph, i) => (
-          <p key={i} className="m-0 text-[0.92rem] leading-[1.8] text-[var(--text-secondary)]">
-            {paragraph}
-          </p>
-        ))}
-      </div>
-    );
-  }
-
-  return null;
+  return lines.join('\n');
 }
 
-const STATUS_DOT: Record<string, string> = {
-  ACTIVE: 'bg-[var(--accent-success)]',
-  PAUSED: 'bg-[var(--accent-secondary)]',
-  DEPRECATED: 'bg-white/25',
-};
+interface TocSection {
+  id: string;
+  label: string;
+}
 
 export default function ProjectPageClient({ params: _params }: { params: Promise<{ id: string }> }) {
   const { id } = useParams() as { id: string };
   const router = useRouter();
   const project = projects.get(id);
-  const { setPageConfig, setActiveSection, active } = useNav();
+  const { setPageConfig, setActiveSection } = useNav();
   const { incrementProjectsViewed } = useActivity();
-  const heroRef = useRef<HTMLHeadElement>(null);
-  const heroInnerRef = useRef<HTMLDivElement>(null);
+
+  const [copiedMd, setCopiedMd] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const mdTimerRef = useRef<number | null>(null);
+  const urlTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -351,340 +326,655 @@ export default function ProjectPageClient({ params: _params }: { params: Promise
   }, [id, incrementProjectsViewed]);
 
   useEffect(() => {
-    if (!project) router.replace('/');
+    if (!project) router.replace('/projects');
   }, [project, router]);
 
-  const meta = project ? STATUS_META[project.status] || STATUS_META.ACTIVE : null;
+  const statusMeta = project ? STATUS_META[project.status] ?? STATUS_META.ACTIVE : STATUS_META.ACTIVE;
   const allProjects = projects.all;
-  const currentIndex = project ? allProjects.findIndex(p => p.id === id) : -1;
+  const currentIndex = project ? allProjects.findIndex((p) => p.id === id) : -1;
   const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
   const nextProject =
-    project && currentIndex < allProjects.length - 1 ? allProjects[currentIndex + 1] : null;
-  const contentSections: ContentSection[] = useMemo(
-    () =>
-      project
-        ? Array.isArray(project.sections) && project.sections.length > 0
-          ? (project.sections as ContentSection[])
-          : buildDefaultSections(project)
-        : [],
-    [project],
+    project && currentIndex >= 0 && currentIndex < allProjects.length - 1
+      ? allProjects[currentIndex + 1]
+      : null;
+
+  const mediaImages = useMemo(() => {
+    if (!project) return [];
+    if (project.images.length > 0) return project.images;
+    return project.image ? [project.image] : [];
+  }, [project]);
+
+  const overviewBlocks = useMemo(
+    () => parseOverviewBlocks(project?.fullDesc || project?.desc),
+    [project?.fullDesc, project?.desc],
   );
 
-  const links: { label: string; url: string }[] = [];
-  if (project?.url && project.url !== '#') {
-    links.push({ label: 'Live Site', url: project.url });
-  }
-  if (project?.repo) {
-    links.push({ label: 'Source Code', url: project.repo });
-  }
-  const projectSnapshot = project
-    ? JSON.stringify(
-        {
-          id: project.id,
-          status: project.status.toLowerCase(),
-          stack: project.techNames,
-          sections: contentSections.map(({ id }) => id),
-        },
-        null,
-        2,
-      )
-    : '';
+  const tocSections = useMemo<TocSection[]>(() => {
+    if (!project) return [];
+    const list: TocSection[] = [];
+    if (mediaImages.length > 0 || project.video) {
+      list.push({ id: 'section-showcase', label: 'Showcase' });
+    }
+    if (overviewBlocks.length > 0) {
+      list.push({ id: 'section-overview', label: 'Overview' });
+    }
+    if (project.features.length > 0) {
+      list.push({ id: 'section-features', label: 'Key features' });
+    }
+    if (project.architecture || project.challenges) {
+      list.push({ id: 'section-architecture', label: 'Architecture & trade-offs' });
+    }
+    if (project.stages.length > 0) {
+      list.push({ id: 'section-stages', label: 'Development timeline' });
+    }
+    if (project.plans) {
+      list.push({ id: 'section-plans', label: 'Roadmap' });
+    }
+    return list;
+  }, [project, mediaImages.length, overviewBlocks.length]);
 
-  // Configure GlobalNav — set once per projects
+  const [activeId, setActiveId] = useState<string>(() => tocSections[0]?.id ?? '');
+
   useEffect(() => {
-    if (!project || contentSections.length === 0) return;
+    if (!project || tocSections.length === 0) return;
 
-    const contextItems: NavLeaf[] = contentSections.map((s) => ({
+    const contextItems: NavLeaf[] = tocSections.map((s) => ({
       id: s.id,
       label: s.label,
-      type: 'section' as const,
+      type: 'section',
       targetId: s.id,
     }));
 
-    const onSectionClick = (sectionId: string) => {
-      scrollToTarget(`#section-${sectionId}`);
-    };
-
     setPageConfig({
       contextItems,
-      onSectionClick,
+      onSectionClick: (sectionId) => scrollToTarget(`#${sectionId}`),
       pagination: {
         prev: prevProject
           ? {
-              label: prevProject.id,
-              href: `/project/${prevProject.id}`,
-              onClick: () => router.push(`/project/${prevProject.id}`),
+              label: prevProject.title,
+              href: `/projects/${prevProject.id}`,
+              onClick: () => router.push(`/projects/${prevProject.id}`),
             }
           : undefined,
         next: nextProject
           ? {
-              label: nextProject.id,
-              href: `/project/${nextProject.id}`,
-              onClick: () => router.push(`/project/${nextProject.id}`),
+              label: nextProject.title,
+              href: `/projects/${nextProject.id}`,
+              onClick: () => router.push(`/projects/${nextProject.id}`),
             }
           : undefined,
       },
     });
-  }, [project, contentSections, prevProject, nextProject, router, setPageConfig]);
 
-  useEffect(() => {
-    if (!project) return;
-    const observers = contentSections.map((section) => {      const el = document.getElementById(`section-${section.id}`);
-      if (!el) return null;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(section.id);
-        },
-        { threshold: 0.3 },
-      );
-      observer.observe(el);
-      return observer;
-    });
-
-    return () => observers.forEach((observer) => observer?.disconnect());
-  }, [contentSections, project, setActiveSection]);
-
-  // Hero gets covered by the content card: inner copy drifts up + fades.
-  // Kept shallow so the title stays readable while it slides away.
-  useGSAP(() => {
-    const inner = heroInnerRef.current;
-    const hero = heroRef.current;
-    if (!inner || !hero || !project) return;
-    const tween = gsap.to(inner, {
-      yPercent: -8,
-      opacity: 0.6,
-      ease: 'none',
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-    });
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+    const updateCurrentSection = () => {
+      let current = tocSections[0].id;
+      for (const sec of tocSections) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= 148) {
+          current = sec.id;
+        } else {
+          break;
+        }
+      }
+      setActiveId((prev) => (prev === current ? prev : current));
+      setActiveSection(current);
     };
-  }, [id, project]);
+
+    const raf = window.requestAnimationFrame(updateCurrentSection);
+    window.addEventListener('scroll', updateCurrentSection, { passive: true, capture: true });
+    window.addEventListener('resize', updateCurrentSection, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', updateCurrentSection, true);
+      window.removeEventListener('resize', updateCurrentSection);
+      setPageConfig(null);
+    };
+  }, [project, tocSections, prevProject, nextProject, router, setPageConfig, setActiveSection]);
+
+  useEffect(
+    () => () => {
+      if (mdTimerRef.current !== null) window.clearTimeout(mdTimerRef.current);
+      if (urlTimerRef.current !== null) window.clearTimeout(urlTimerRef.current);
+    },
+    [],
+  );
+
+  const canonicalUrl = project ? `https://drme.me/projects/${project.id}` : 'https://drme.me/projects';
+
+  const handleJump = useCallback((sectionId: string) => {
+    setActiveId(sectionId);
+    window.history.replaceState(null, '', `#${sectionId}`);
+    scrollToTarget(`#${sectionId}`);
+  }, []);
+
+  const handleAskPortfolioAi = useCallback(() => {
+    if (!project) return;
+    window.dispatchEvent(
+      new CustomEvent('drme:ask-assistant', {
+        detail: {
+          prompt: `Walk me through the architecture, tech stack, and main engineering challenges of "${project.title}".`,
+        },
+      }),
+    );
+  }, [project]);
+
+  const externalAiPrompt = useMemo(
+    () =>
+      project
+        ? `Analyze the engineering case study "${project.title}" by ${profile.name} (${canonicalUrl}). Stack: ${project.techNames.join(', ')}. Summarize the system design and trade-offs.`
+        : '',
+    [project, canonicalUrl],
+  );
+
+  const handleCopyMarkdown = useCallback(async () => {
+    if (!project) return;
+    try {
+      await navigator.clipboard.writeText(formatProjectAsMarkdown(project, statusMeta.label));
+      setCopiedMd(true);
+      if (mdTimerRef.current !== null) window.clearTimeout(mdTimerRef.current);
+      mdTimerRef.current = window.setTimeout(() => setCopiedMd(false), 2000);
+    } catch {
+      /* Clipboard access may be blocked in restricted contexts */
+    }
+  }, [project, statusMeta.label]);
+
+  const handleCopyLink = useCallback(async () => {
+    const url = typeof window !== 'undefined' ? window.location.href : canonicalUrl;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedUrl(true);
+      if (urlTimerRef.current !== null) window.clearTimeout(urlTimerRef.current);
+      urlTimerRef.current = window.setTimeout(() => setCopiedUrl(false), 1800);
+    } catch {
+      /* Clipboard access may be blocked in restricted contexts */
+    }
+  }, [canonicalUrl]);
 
   if (!project) return null;
 
+  const hasLiveUrl = Boolean(project.url && project.url !== '#');
+  const hasRepoUrl = Boolean(project.repo);
+
   return (
-    <div className="-mt-11 w-full animate-rise pb-20">
-      <header ref={heroRef} className="sticky -top-11 z-[1] flex h-[78vh] min-h-[520px] items-end overflow-hidden border-b border-[var(--border)] will-change-transform">
-        {(project.video || project.image) && (
-          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-            {project.video ? (
-              <video
-                src={project.video}
-                className="h-full w-full scale-110 object-cover blur-[20px] saturate-[1.2]"
-                autoPlay
-                loop
-                muted
-                playsInline
-              />
-            ) : (
+    <article className="mx-auto w-full max-w-[1080px] px-5 pt-10 pb-20 md:px-8 md:pt-14 md:pb-28">
+      {/* Supabase-inspired top header */}
+      <header className="flex flex-col items-start">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]"
+        >
+          <Link
+            href="/projects"
+            className="text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+          >
+            Projects
+          </Link>
+          <span aria-hidden="true" className="text-[var(--text-dim)]">
+            /
+          </span>
+          <Link
+            href={`/projects?status=${project.status.toLowerCase()}`}
+            className="text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+          >
+            {statusMeta.label}
+          </Link>
+        </nav>
+
+        <h1 className="m-0 mt-3 max-w-[26ch] font-display text-[clamp(1.85rem,3.6vw,2.75rem)] font-medium leading-[1.14] tracking-[-0.032em] text-[var(--text)]">
+          {project.title}
+        </h1>
+
+        <p className="m-0 mt-3.5 max-w-[66ch] text-[15.5px] leading-[1.68] text-[var(--text-secondary)]">
+          {project.desc}
+        </p>
+
+        {/* Meta & primary action row */}
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link href="/#about" className="group inline-flex items-center gap-2.5 no-underline">
+            <span className="relative size-8 shrink-0 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]">
               <Image
-                src={project.image!}
-                alt=""
+                src="/images/about-ps1-v2.webp"
+                alt={profile.name}
                 fill
-                sizes="100vw"
-                className="scale-110 object-cover blur-[20px] saturate-[1.2]"
-                priority
+                sizes="32px"
+                className="object-cover"
               />
-            )}
-            <div className="absolute inset-0 bg-[var(--bg)] opacity-65" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(to_bottom,transparent,var(--bg))]" />
-          </div>
-        )}
-        <div ref={heroInnerRef} className="relative mx-auto w-full max-w-[1200px] px-8 pt-24 pb-16 will-change-[transform,opacity] max-[700px]:px-5 max-[700px]:py-10">
-          <p className="m-0 font-mono text-[0.62rem] tracking-[0.1em] text-[var(--text-ghost)]">
-            <TransitionLink href="/">home</TransitionLink>
-            <span aria-hidden="true"> / </span>
-            <TransitionLink href="/#projects">projects</TransitionLink>
-            <span aria-hidden="true"> / </span>
-            <span className="text-[var(--text-dim)]">{project.id}</span>
-          </p>
-          <h1 className="m-0 mt-4 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,3.8rem)] font-bold leading-[1.03] tracking-[var(--tracking-section)] text-[var(--text)]">
-            {project.title}
-          </h1>
-          <p className="m-0 mt-3 max-w-[60ch] text-[0.95rem] leading-[1.65] text-[var(--text-secondary)]">
-            {project.desc}
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-[var(--text-secondary)]">
-              <span aria-hidden="true" className={`size-1.5 rounded-full ${STATUS_DOT[project.status] || STATUS_DOT.ACTIVE}`} />
-              {meta!.label}
             </span>
-            <span className="font-mono text-[0.64rem] tracking-[0.1em] text-[var(--text-ghost)]">
-              {String(currentIndex + 1).padStart(2, '0')} / {String(allProjects.length).padStart(2, '0')}
+            <span className="flex flex-col leading-tight">
+              <span className="text-[13px] font-medium text-[var(--text)] transition-colors group-hover:text-[var(--accent-secondary)]">
+                {profile.name}
+              </span>
+              <span className="mt-0.5 text-[11.5px] text-[var(--text-dim)]">
+                Creator & Engineer
+              </span>
             </span>
-            <span className="flex gap-2 max-[700px]:w-full">
-              {links.map((link) => (
-                <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--text)] px-3 py-1.5 font-mono text-[0.68rem] font-medium text-[var(--bg)] no-underline transition-opacity hover:opacity-85">
-                  {link.label === 'Source Code' ? <FiGithub size={13} aria-hidden="true" /> : <External size={13} aria-hidden="true" />}
-                  {link.label}
+          </Link>
+
+          <span aria-hidden="true" className="hidden h-5 w-px bg-[var(--border)] sm:block" />
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/60 px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]">
+            <span
+              aria-hidden="true"
+              className={`size-1.5 rounded-full ${STATUS_DOT[project.status] ?? STATUS_DOT.ACTIVE}`}
+            />
+            {statusMeta.label}
+          </span>
+
+          {(hasLiveUrl || hasRepoUrl) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {hasLiveUrl && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[var(--text)] px-3 text-[12.5px] font-medium text-[var(--bg)] no-underline transition-opacity hover:opacity-90"
+                >
+                  <span>Live project</span>
+                  <ArrowUpRight size={13.5} aria-hidden="true" />
                 </a>
-              ))}
-            </span>
-          </div>
+              )}
+              {hasRepoUrl && (
+                <a
+                  href={project.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-elevated)]/60 px-3 text-[12.5px] font-medium text-[var(--text-secondary)] no-underline transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
+                >
+                  <FiGithub size={13} aria-hidden="true" />
+                  <span>Source</span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </header>
 
-      {/* Content + big sidebar — overlapping card over the hero.
-          NOTE: no items-start here — the aside must stretch full height,
-          otherwise its sticky rail has zero travel range. */}
-      <div className="relative z-[2] -mt-6 rounded-t-[24px] border-t border-[var(--border)] bg-[var(--bg)]">
-      <div className="mx-auto grid w-full max-w-[1320px] gap-12 px-[clamp(1rem,5vw,5rem)] pt-12 [grid-template-columns:minmax(0,1fr)_250px] max-[1024px]:grid-cols-1 max-[700px]:px-4">
-        <main className="flex min-w-0 flex-col gap-12">
-          {contentSections.map((section, index) => (
-            <section key={section.id} id={`section-${section.id}`} className="scroll-mt-24">
-              <div className="flex items-baseline gap-3 border-b border-[var(--border)] pb-3">
-                <span className="font-mono text-[0.62rem] text-[var(--text-ghost)]">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <h2 className="m-0 font-display text-[1.5rem] font-semibold tracking-[var(--tracking-tight)] text-foreground">
-                  {section.label}
-                </h2>
-              </div>
-              <div className="pt-5">{renderSectionContent(section)}</div>
+      {/* Main 2-column grid: Case Study left, Sticky TOC & AI tools right */}
+      <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_224px] xl:gap-16">
+        {/* Left column */}
+        <div className="flex min-w-0 flex-col gap-10">
+          {(mediaImages.length > 0 || project.video) && (
+            <section id="section-showcase" className="scroll-mt-20">
+              <ProjectShowcase
+                title={project.title}
+                images={mediaImages}
+                video={project.video}
+              />
             </section>
-          ))}
+          )}
 
-          {/* Prev / next */}
-          <nav aria-label="More projects" className="grid gap-3 border-t border-[var(--border)] pt-6 sm:grid-cols-2">
-            {prevProject ? (
-              <button
-                type="button"
-                onClick={() => router.push(`/projects/${prevProject.id}`)}
-                className="group flex cursor-pointer flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-transparent p-4 text-left transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--glass)]"
-              >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-[var(--text-ghost)]">
-                  <ArrowLeft size={12} aria-hidden="true" /> prev
-                </span>
-                <span className="font-display text-[1rem] font-semibold text-foreground">
-                  {prevProject.title}
-                </span>
-              </button>
-            ) : <span aria-hidden="true" />}
-            {nextProject ? (
-              <button
-                type="button"
-                onClick={() => router.push(`/projects/${nextProject.id}`)}
-                className="group flex cursor-pointer flex-col items-end gap-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-transparent p-4 text-right transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--glass)]"
-              >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-[var(--text-ghost)]">
-                  next <ArrowRight size={12} aria-hidden="true" />
-                </span>
-                <span className="font-display text-[1rem] font-semibold text-foreground">
-                  {nextProject.title}
-                </span>
-              </button>
-            ) : <span aria-hidden="true" />}
-          </nav>
-        </main>
-
-        {/* Project companion rail follows the quieter article TOC pattern. */}
-        <aside className="max-[1024px]:hidden">
-          <div className="sticky top-24 flex max-h-[calc(100vh-7rem)] flex-col gap-6 overflow-y-auto overscroll-contain pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <nav
-              aria-label="On this page"
-              className="flex flex-col"
-            >
-              <p className="m-0 px-2 pb-2 text-[13px] font-medium text-foreground">
-                On this page
-              </p>
-              <div className="flex flex-col gap-px">
-                {contentSections.map((s, i) => {
-                  const isActive = active.sectionId === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => scrollToTarget(`#section-${s.id}`)}
-                      aria-current={isActive || undefined}
-                      className={`flex w-full cursor-pointer items-baseline gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors ${
-                        isActive
-                          ? 'bg-secondary text-foreground'
-                          : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-                      }`}
+          {overviewBlocks.length > 0 && (
+            <section id="section-overview" className="flex scroll-mt-20 flex-col gap-4">
+              <h2 className="m-0 font-display text-[1.38rem] font-medium leading-[1.28] tracking-[-0.024em] text-[var(--text)]">
+                Overview
+              </h2>
+              <div className="flex flex-col gap-4 text-[15.5px] leading-[1.78] text-[var(--text-secondary)]">
+                {overviewBlocks.map((block, idx) =>
+                  block.type === 'ul' && block.items ? (
+                    <ul
+                      key={idx}
+                      className="m-0 flex list-disc flex-col gap-2 pl-5 marker:text-[var(--text-dim)]"
                     >
+                      {block.items.map((item, bIdx) => {
+                        const dashIdx = item.indexOf(' — ');
+                        if (dashIdx > 0) {
+                          return (
+                            <li key={bIdx}>
+                              <strong className="font-medium text-[var(--text)]">
+                                {item.slice(0, dashIdx)}
+                              </strong>
+                              {item.slice(dashIdx)}
+                            </li>
+                          );
+                        }
+                        return <li key={bIdx}>{item}</li>;
+                      })}
+                    </ul>
+                  ) : (
+                    <p key={idx} className="m-0">
+                      {block.text}
+                    </p>
+                  ),
+                )}
+              </div>
+            </section>
+          )}
+
+          {project.features.length > 0 && (
+            <section id="section-features" className="flex scroll-mt-20 flex-col gap-4">
+              <h2 className="m-0 font-display text-[1.38rem] font-medium leading-[1.28] tracking-[-0.024em] text-[var(--text)]">
+                Key features
+              </h2>
+              <ul className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-2.5 p-0 sm:grid-cols-2">
+                {project.features.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 text-[14.5px] leading-[1.6] text-[var(--text-secondary)]"
+                  >
+                    <Check
+                      size={14}
+                      aria-hidden="true"
+                      className="mt-1 shrink-0 text-[var(--accent-secondary)]"
+                    />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(project.architecture || project.challenges) && (
+            <section id="section-architecture" className="flex scroll-mt-20 flex-col gap-4">
+              <h2 className="m-0 font-display text-[1.38rem] font-medium leading-[1.28] tracking-[-0.024em] text-[var(--text)]">
+                Architecture & trade-offs
+              </h2>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {project.architecture && (
+                  <div className="flex flex-col gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4 sm:p-5">
+                    <span className="font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--text-dim)]">
+                      System design
+                    </span>
+                    <p className="m-0 text-[14px] leading-[1.7] text-[var(--text-secondary)]">
+                      {project.architecture}
+                    </p>
+                  </div>
+                )}
+                {project.challenges && (
+                  <div className="flex flex-col gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4 sm:p-5">
+                    <span className="font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--text-dim)]">
+                      Engineering challenges
+                    </span>
+                    <p className="m-0 text-[14px] leading-[1.7] text-[var(--text-secondary)]">
+                      {project.challenges}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {project.stages.length > 0 && (
+            <section id="section-stages" className="flex scroll-mt-20 flex-col gap-5">
+              <h2 className="m-0 font-display text-[1.38rem] font-medium leading-[1.28] tracking-[-0.024em] text-[var(--text)]">
+                Development timeline
+              </h2>
+              <div className="flex flex-col">
+                {project.stages.map((stage, idx) => {
+                  const isLast = idx === project.stages.length - 1;
+                  return (
+                    <div key={stage.title || idx} className="relative flex gap-4 pb-7 last:pb-0">
+                      {!isLast && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-5 bottom-0 left-[5px] w-px bg-[var(--border)]"
+                        />
+                      )}
                       <span
-                        className={`font-mono text-[0.6rem] ${isActive ? 'text-[var(--accent-secondary)]' : 'text-[var(--text-ghost)]'}`}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <span className="truncate text-[0.82rem]">{s.label}</span>
-                    </button>
+                        aria-hidden="true"
+                        className="mt-1.5 size-[11px] shrink-0 rounded-full border border-[var(--border-hover)] bg-[var(--bg-elevated)]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <h3 className="m-0 font-display text-[15px] font-medium text-[var(--text)]">
+                            {stage.title}
+                          </h3>
+                          {stage.duration && (
+                            <span className="font-mono text-[11px] text-[var(--text-dim)]">
+                              {stage.duration}
+                            </span>
+                          )}
+                        </div>
+                        <p className="m-0 mt-1.5 text-[14px] leading-[1.7] text-[var(--text-secondary)]">
+                          {stage.desc}
+                        </p>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
+            </section>
+          )}
+
+          {project.plans && (
+            <section id="section-plans" className="flex scroll-mt-20 flex-col gap-3">
+              <h2 className="m-0 font-display text-[1.38rem] font-medium leading-[1.28] tracking-[-0.024em] text-[var(--text)]">
+                Roadmap
+              </h2>
+              <p className="m-0 text-[15px] leading-[1.76] text-[var(--text-secondary)]">
+                {project.plans}
+              </p>
+            </section>
+          )}
+
+          {/* Bottom Continue Exploring cards */}
+          {(prevProject || nextProject) && (
+            <nav
+              aria-label="More projects"
+              className="mt-4 flex flex-col gap-3 border-t border-[var(--border)] pt-8"
+            >
+              <span className="font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--text-dim)]">
+                More projects
+              </span>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {prevProject && (
+                  <Link
+                    href={`/projects/${prevProject.id}`}
+                    className="group flex items-center gap-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-3 no-underline transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)]"
+                  >
+                    {prevProject.image && (
+                      <div className="relative aspect-[16/9] w-20 shrink-0 overflow-hidden rounded-[5px] border border-[var(--border)] bg-[var(--bg-surface)]">
+                        <Image
+                          src={prevProject.image}
+                          alt=""
+                          fill
+                          sizes="80px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    )}
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-dim)]">
+                        <ArrowLeft size={11} aria-hidden="true" />
+                        Previous
+                      </span>
+                      <span className="line-clamp-2 text-[13.5px] leading-snug font-medium text-[var(--text)]">
+                        {prevProject.title}
+                      </span>
+                    </div>
+                  </Link>
+                )}
+
+                {nextProject && (
+                  <Link
+                    href={`/projects/${nextProject.id}`}
+                    className={`group flex items-center gap-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-3 no-underline transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)] ${
+                      !prevProject ? 'sm:col-span-2' : ''
+                    }`}
+                  >
+                    {nextProject.image && (
+                      <div className="relative aspect-[16/9] w-20 shrink-0 overflow-hidden rounded-[5px] border border-[var(--border)] bg-[var(--bg-surface)]">
+                        <Image
+                          src={nextProject.image}
+                          alt=""
+                          fill
+                          sizes="80px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        />
+                      </div>
+                    )}
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-dim)]">
+                        Next
+                        <ArrowRight size={11} aria-hidden="true" />
+                      </span>
+                      <span className="line-clamp-2 text-[13.5px] leading-snug font-medium text-[var(--text)]">
+                        {nextProject.title}
+                      </span>
+                    </div>
+                  </Link>
+                )}
+              </div>
             </nav>
+          )}
+        </div>
 
-            <div className="border-t border-[var(--border)] pt-4">
-              <p className="m-0 inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full ${STATUS_DOT[project.status] || STATUS_DOT.ACTIVE}`}
-                />
-                {meta!.label}
-              </p>
-              <p className="m-0 mt-1 text-xs text-muted-foreground">
-                {String(currentIndex + 1).padStart(2, '0')} / {String(allProjects.length).padStart(2, '0')} projects
-              </p>
-            </div>
-
-            <div>
-              <p className="m-0 px-2 pb-2 text-[13px] font-medium text-foreground">
+        {/* Right sticky rail: Stack pills, ON THIS PAGE, AI TOOLS, Links */}
+        <aside
+          aria-label="Project details and tools"
+          className="flex flex-col gap-7 border-t border-[var(--border)] pt-7 lg:sticky lg:top-12 lg:border-t-0 lg:pt-0"
+        >
+          {/* Tech Stack pills */}
+          {project.techNames.length > 0 && (
+            <div className="flex flex-col gap-2.5">
+              <p className="m-0 font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--text-dim)]">
                 Built with
               </p>
-              <div className="flex flex-wrap gap-1.5 px-2">
-                {project.techNames.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full bg-secondary px-2 py-1 text-[11px] text-muted-foreground"
+              <div className="flex flex-wrap gap-1.5">
+                {project.techNames.map((tech) => (
+                  <Link
+                    key={tech}
+                    href={`/projects?tech=${encodeURIComponent(tech)}`}
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)]/60 px-2.5 py-0.5 font-mono text-[10.5px] tracking-[0.01em] text-[var(--text-secondary)] no-underline transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
                   >
-                    {t}
-                  </span>
+                    {tech}
+                  </Link>
                 ))}
               </div>
             </div>
+          )}
 
-            <details className="group border-t border-[var(--border)] pt-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-2 text-[13px] font-medium text-foreground outline-none marker:hidden hover:text-[var(--accent-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--geist-focus)] [&::-webkit-details-marker]:hidden">
-                <span className="inline-flex items-center gap-2">
-                  <Code size={14} aria-hidden="true" />
-                  Project snapshot
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">JSON</span>
-              </summary>
-              <p className="m-0 px-2 pt-2 text-xs leading-relaxed text-muted-foreground">
-                A compact view of the project data and sections shown here.
+          {/* ON THIS PAGE */}
+          {tocSections.length > 0 && (
+            <div className="flex flex-col gap-2.5">
+              <p className="m-0 font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--text-dim)]">
+                On this page
               </p>
-              <div className="[&>div]:my-3 [&_pre]:max-h-56 [&_pre]:overflow-auto [&_pre]:p-3 [&_code]:text-[10px]">
-                <CodeBlock code={projectSnapshot} lang="json" />
-              </div>
-            </details>
+              <nav aria-label="On this page">
+                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                  {tocSections.map((sec) => {
+                    const isActive = activeId === sec.id;
+                    return (
+                      <li key={sec.id}>
+                        <a
+                          href={`#${sec.id}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            handleJump(sec.id);
+                          }}
+                          aria-current={isActive ? 'location' : undefined}
+                          className={`block text-[12.5px] leading-[1.45] no-underline transition-colors duration-150 ${
+                            isActive
+                              ? 'font-medium text-[var(--text)]'
+                              : 'text-[var(--text-secondary)] hover:text-[var(--text)]'
+                          }`}
+                        >
+                          {sec.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+          )}
 
-            {links.length > 0 && (
-              <div className="flex flex-col border-t border-[var(--border)] pt-3">
-                {links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground no-underline transition-colors hover:bg-secondary/60 hover:text-foreground"
-                  >
-                    {link.label === 'Source Code' ? (
-                      <FiGithub size={13} aria-hidden="true" />
-                    ) : (
-                      <External size={13} aria-hidden="true" />
-                    )}
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            )}
+          {/* AI TOOLS */}
+          <div className="flex flex-col gap-2.5">
+            <p className="m-0 font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--text-dim)]">
+              AI tools
+            </p>
+            <div className="flex flex-col items-start gap-2">
+              <button
+                type="button"
+                onClick={handleAskPortfolioAi}
+                className="inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-left text-[12.5px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+              >
+                <BurnIcon size={13.5} className="shrink-0" />
+                <span>Ask Portfolio AI</span>
+              </button>
+
+              <a
+                href={`https://chatgpt.com/?q=${encodeURIComponent(externalAiPrompt)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+              >
+                <OpenAiGlyph />
+                <span>Ask ChatGPT</span>
+              </a>
+
+              <a
+                href={`https://claude.ai/new?q=${encodeURIComponent(externalAiPrompt)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+              >
+                <ClaudeGlyph />
+                <span>Ask Claude</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyMarkdown}
+                className="inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-left text-[12.5px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+              >
+                {copiedMd ? (
+                  <Check size={13.5} className="shrink-0 text-[var(--accent-success)]" />
+                ) : (
+                  <Copy size={13.5} className="shrink-0" />
+                )}
+                <span>{copiedMd ? 'Copied Markdown' : 'Copy as Markdown'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Links & Copy URL */}
+          <div className="flex flex-col gap-2">
+            <p className="m-0 font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--text-dim)]">
+              Links
+            </p>
+            <div className="flex flex-col items-start gap-2">
+              {hasLiveUrl && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+                >
+                  <ExternalLink size={13.5} className="shrink-0" aria-hidden="true" />
+                  <span>Live deployment</span>
+                </a>
+              )}
+              {hasRepoUrl && (
+                <a
+                  href={project.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--text)]"
+                >
+                  <FiGithub size={13.5} className="shrink-0" aria-hidden="true" />
+                  <span>Source repository</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-left text-[12.5px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+              >
+                {copiedUrl ? (
+                  <Check size={13.5} className="shrink-0 text-[var(--accent-success)]" />
+                ) : (
+                  <Link2 size={13.5} className="shrink-0" aria-hidden="true" />
+                )}
+                <span>{copiedUrl ? 'Copied link' : 'Copy link'}</span>
+              </button>
+            </div>
           </div>
         </aside>
       </div>
-      </div>
-    </div>
+    </article>
   );
 }

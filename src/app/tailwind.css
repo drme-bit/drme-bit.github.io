@@ -1,0 +1,346 @@
+@import 'tailwindcss';
+
+/* App is dark by default; `.light` on <html>/<body> opts out.
+   Maps Tailwind's `dark:` variant to "no .light anywhere above". */
+@custom-variant dark (&:where(:root:not(.light), :root:not(.light) *));
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-muted-foreground: var(--text-dim);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-popover: var(--bg-elevated);
+  --color-popover-foreground: var(--text);
+  --color-card: var(--bg-elevated);
+  --color-primary: var(--accent-secondary);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--bg-elevated);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--accent-muted);
+  --color-accent: var(--accent-secondary);
+  --color-accent-foreground: var(--bg);
+  --color-ring: var(--border-hover);
+  --color-input: var(--border);
+  --color-destructive: var(--accent-danger);
+  --color-destructive-foreground: var(--bg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-geist-sans);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-in: enter 0.15s ease var(--tw-animation-delay, 0s) var(--tw-animation-fill-mode, none);
+  --animate-out: exit 0.15s ease var(--tw-animation-delay, 0s) var(--tw-animation-fill-mode, none);
+  @keyframes enter {
+    from {
+      opacity: var(--tw-enter-opacity, 1);
+      transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+        scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1))
+        rotate(var(--tw-enter-rotate, 0));
+      filter: blur(var(--tw-enter-blur, 0));
+    }
+  }
+  @keyframes exit {
+    to {
+      opacity: var(--tw-exit-opacity, 1);
+      transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+        scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1))
+        rotate(var(--tw-exit-rotate, 0));
+      filter: blur(var(--tw-exit-blur, 0));
+    }
+  }
+
+  --animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  --animate-marquee: marquee 30s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  --animate-dock-in: dock-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes dock-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  --animate-name-shimmer: name-shimmer 5s ease-in-out infinite;
+  @keyframes name-shimmer {
+    0%,
+    100% {
+      background-position: 0 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  --animate-tools-scroll: tools-scroll 25s linear infinite;
+  @keyframes tools-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  --animate-avatar-glow: avatar-glow 4s ease-in-out infinite;
+  @keyframes avatar-glow {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(1.08);
+    }
+  }
+
+  --animate-kenburns: kenburns 24s ease-in-out infinite alternate;
+  @keyframes kenburns {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: scale(1.13);
+    }
+  }
+
+  --animate-graph-draw: graph-draw 0.5s ease-out both;
+  @keyframes graph-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  --animate-graph-pop: graph-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes graph-pop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  --animate-status-pulse: status-pulse 2.4s ease-out infinite;
+  @keyframes status-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-success) 50%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 7px transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  --animate-msg-in: msg-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0) scale(0.9);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px) scale(1);
+    }
+  }
+
+  --animate-scroll-bounce: scroll-bounce 2s ease-in-out infinite;
+  @keyframes scroll-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  --animate-scroll-arrow: scroll-arrow 2s ease-in-out infinite;
+  @keyframes scroll-arrow {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+}
+
+/* Animation utilities */
+@utility fade-in {
+  --tw-enter-opacity: 0;
+}
+@utility fade-in-0 {
+  --tw-enter-opacity: 0;
+}
+@utility fade-out {
+  --tw-exit-opacity: 0;
+}
+@utility fade-out-0 {
+  --tw-exit-opacity: 0;
+}
+@utility slide-in-from-left-52 {
+  --tw-enter-translate-x: -13rem;
+}
+@utility slide-in-from-right-52 {
+  --tw-enter-translate-x: 13rem;
+}
+@utility slide-out-to-left-52 {
+  --tw-exit-translate-x: -13rem;
+}
+@utility slide-out-to-right-52 {
+  --tw-exit-translate-x: 13rem;
+}
+@utility zoom-in-90 {
+  --tw-enter-scale: 0.9;
+}
+@utility zoom-in-95 {
+  --tw-enter-scale: 0.95;
+}
+@utility zoom-out-90 {
+  --tw-exit-scale: 0.9;
+}
+@utility zoom-out-95 {
+  --tw-exit-scale: 0.95;
+}
+@utility slide-in-from-top {
+  --tw-enter-translate-y: -100%;
+}
+@utility slide-out-to-top {
+  --tw-exit-translate-y: -100%;
+}
+@utility slide-in-from-bottom {
+  --tw-enter-translate-y: 100%;
+}
+@utility slide-out-to-bottom {
+  --tw-exit-translate-y: 100%;
+}
+
+/* Custom semantic utility overrides */
+@utility bg-muted\/20 {
+  background: color-mix(in srgb, var(--text-dim) 4%, transparent);
+}
+@utility bg-muted\/30 {
+  background: color-mix(in srgb, var(--text-dim) 6%, transparent);
+}
+@utility animate-flip-in {
+  animation: flip-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@utility animate-flip-out {
+  animation: flip-out 0.18s ease-in both;
+}
+@utility fill-border\/50 {
+  fill: color-mix(in srgb, var(--border) 50%, transparent);
+}
+@utility stroke-border {
+  stroke: var(--border);
+}
+@utility stroke-border\/50 {
+  stroke: color-mix(in srgb, var(--border) 50%, transparent);
+}
+@utility fill-gray-400\/30 {
+  fill: color-mix(in srgb, #9ca3af 30%, transparent);
+}
+@utility stroke-gray-400\/30 {
+  stroke: color-mix(in srgb, #9ca3af 30%, transparent);
+}
+@utility bg-border {
+  background-color: var(--border);
+}
+@utility text-border {
+  color: var(--border);
+}
+@utility border-input {
+  border-color: var(--border);
+}
+@utility ring-ring {
+  --tw-ring-color: rgba(255, 255, 255, 0.15);
+}
+@utility ring-offset-background {
+  --tw-ring-offset-color: var(--bg);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes flip-in {
+  from {
+    opacity: 0;
+    transform: rotateX(-80deg) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0) translateY(0);
+  }
+}
+
+@keyframes flip-out {
+  from {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotateX(70deg) translateY(-4px);
+  }
+}

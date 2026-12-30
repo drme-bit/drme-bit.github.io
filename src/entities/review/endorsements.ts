@@ -1,4 +1,4 @@
-/*  Static endorsements shown in the Kind words section. Photos live in
+/*  Static endorsements shown in the "In their words" section. Photos live in
     public/images/endorsements/ — referenced by absolute path.  */
 
 export interface Endorsement {

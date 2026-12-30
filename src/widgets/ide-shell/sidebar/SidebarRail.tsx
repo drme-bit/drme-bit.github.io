@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef, type PointerEvent, type RefObject } from 'react';
-import { Inbox, ListTree, MessageCircle, PanelRight, Sliders } from 'lucide-react';
+import { Compass, Sliders } from 'lucide-react';
 import type { SidebarPanel } from '@/app/providers/WorkspaceProvider';
+import { BurnIcon } from '@/widgets/assistant/BurnIcon';
 import { Separator } from '@/shared/ui';
 import { PortfolioMenu } from '../panels';
 import styles from './Sidebar.module.scss';
@@ -131,77 +132,55 @@ export default function SidebarRail({
         className={styles.toolButton}
         data-tooltip="Navigation"
         data-active={isActive('navigation')}
-        aria-keyshortcuts="Control Shift 5 Meta Shift 5"
-        title="Navigation · ⌘⇧5"
+        aria-keyshortcuts="Control Shift 1 Meta Shift 1"
+        title="Navigation · ⌘⇧1"
         aria-label="Open navigation"
         aria-expanded={isActive('navigation')}
         aria-controls="assistant"
         aria-current={isActive('navigation') ? 'page' : undefined}
         onClick={() => activate('navigation')}
       >
-        <PanelRight size={18} />
+        <Compass size={18} />
       </button>
+
       <Separator orientation="horizontal" className={styles.railSeparator} />
+
       <button
         ref={dockRef}
         type="button"
-        className={styles.launcher}
+        className={styles.toolButton}
         onClick={() => activate('assistant')}
         data-active={isActive('assistant')}
-        aria-label="Open the assistant"
+        aria-label={`Open the assistant${unread ? `, ${unread} unread` : ''}`}
         aria-expanded={isActive('assistant')}
         aria-controls="assistant"
         aria-current={isActive('assistant') ? 'page' : undefined}
-        aria-keyshortcuts="Control Shift 1 Meta Shift 1"
+        aria-keyshortcuts="Control Shift 2 Meta Shift 2"
         data-tooltip="Assistant"
-        title="Assistant · ⌘⇧1"
+        title="Assistant · ⌘⇧2"
       >
-        <MessageCircle size={18} />
+        <BurnIcon size={18} />
+        {unread > 0 && <span className={styles.unreadDot} aria-hidden="true" />}
       </button>
-      <div className={styles.railTools}>
-        <button
-          type="button"
-          className={styles.toolButton}
-          data-tooltip="Inbox"
-          data-active={isActive('notifications')}
-          aria-keyshortcuts="Control Shift 2 Meta Shift 2"
-          title="Notifications · ⌘⇧2"
-          aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
-          aria-current={isActive('notifications') ? 'page' : undefined}
-          onClick={() => activate('notifications')}
-        >
-          <Inbox size={18} />
-          {unread > 0 && <span className={styles.badge}>{unread}</span>}
-        </button>
-        <button
-          type="button"
-          className={styles.toolButton}
-          data-tooltip="Explore this page"
-          data-active={isActive('explore')}
-          aria-keyshortcuts="Control Shift 3 Meta Shift 3"
-          title="Explore · ⌘⇧3"
-          aria-label="Explore page sections"
-          aria-current={isActive('explore') ? 'page' : undefined}
-          onClick={() => activate('explore')}
-        >
-          <ListTree size={18} />
-        </button>
+
+      <div className={styles.railSpacer} aria-hidden="true" />
+
+      <div className={styles.railFooter}>
         <button
           type="button"
           className={styles.toolButton}
           data-tooltip="Settings"
           data-active={isActive('settings')}
-          aria-keyshortcuts="Control Shift 4 Meta Shift 4"
-          title="Workspace settings · ⌘⇧4"
+          aria-keyshortcuts="Control Shift 3 Meta Shift 3"
+          title="Settings · ⌘⇧3"
           aria-label="Workspace settings"
+          aria-expanded={isActive('settings')}
+          aria-controls="assistant"
           aria-current={isActive('settings') ? 'page' : undefined}
           onClick={() => activate('settings')}
         >
           <Sliders size={18} />
         </button>
-      </div>
-      <div className={styles.railSpacer} aria-hidden="true" />
-      <div className={styles.railFooter}>
         <PortfolioMenu />
       </div>
     </aside>

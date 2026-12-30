@@ -103,7 +103,24 @@ export {
   SiDotnet,
   SiLuau,
   SiWebgpu,
+  SiJetbrains,
+  SiLinear,
+  SiZedindustries,
+  SiCursor,
+  SiGithub,
+  SiNvidia,
+  SiSpringboot,
+  SiSharp,
+  SiMongodb,
+  SiGraphql,
+  SiJenkins,
+  SiVault,
+  SiVite,
 } from 'react-icons/si';
+
+export {
+  FaAws,
+} from 'react-icons/fa6';
 
 export {
   GoHeartFill

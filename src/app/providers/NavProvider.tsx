@@ -117,8 +117,11 @@ export function NavProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [visitedSectionIds]);
 
+  const isDetailRoute = pathname.includes('/projects/') || pathname.includes('/blog/');
+  const resolvedPageConfig = isDetailRoute ? pageConfig : null;
+
   useEffect(() => {
-    const sectionLinks = pageConfig?.contextItems?.filter(
+    const sectionLinks = resolvedPageConfig?.contextItems?.filter(
       (item): item is NavSectionLink => item.type === 'section',
     );
     if (!sectionLinks?.length || !('IntersectionObserver' in window)) return;
@@ -141,29 +144,20 @@ export function NavProvider({ children }: { children: ReactNode }) {
     });
 
     return () => observer.disconnect();
-  }, [pageConfig, markSectionVisited]);
-
-  // Page-local nav config is registered by detail routes. Drop it as soon as
-  // the route stops being a project/blog detail page (the top bar used to do
-  // this before navigation moved into the sidebar).
-  useEffect(() => {
-    if (!pathname.includes('/projects/') && !pathname.includes('/blog/')) {
-      setPageConfig(null);
-    }
-  }, [pathname, setPageConfig]);
+  }, [resolvedPageConfig, markSectionVisited]);
 
   const active = useMemo<NavActiveState>(
     () => ({
-      routeId: resolveActiveRouteId(pathname, GLOBAL_NAV, pageConfig?.activeRouteId),
+      routeId: resolveActiveRouteId(pathname, GLOBAL_NAV, resolvedPageConfig?.activeRouteId),
       sectionId: activeSectionId,
     }),
-    [pathname, pageConfig?.activeRouteId, activeSectionId],
+    [pathname, resolvedPageConfig?.activeRouteId, activeSectionId],
   );
 
   const value = useMemo(
     () => ({
       globalItems: GLOBAL_NAV,
-      pageConfig,
+      pageConfig: resolvedPageConfig,
       active,
       visitedSectionIds,
       registerPage,
@@ -173,7 +167,7 @@ export function NavProvider({ children }: { children: ReactNode }) {
       setPageConfig,
     }),
     [
-      pageConfig,
+      resolvedPageConfig,
       active,
       visitedSectionIds,
       registerPage,

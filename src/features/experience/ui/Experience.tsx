@@ -8,8 +8,7 @@ import { Check, FiChevronLeft, FiChevronRight } from '@/shared/ui/Icon';
 import { experienceData } from '@/entities/experience';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 
-/*  Experience section — shadcn-style Timeline (components/ui) fed by
-    experienceData, plus a sticky times rail on the right.  */
+/*  Experience section — Timeline fed by experienceData, plus a minimal period rail on the right.  */
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -173,7 +172,7 @@ export default function Experience() {
                   <p className="mb-1 text-[15px] font-semibold text-[var(--text)] md:text-base">
                     {e.role}
                   </p>
-                  <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-dim)]">
+                  <p className="mb-4 text-[12.5px] font-medium text-[var(--text-dim)]">
                     {e.org}
                   </p>
                   <p className="mb-6 max-w-[62ch] text-[13px] font-normal leading-[1.75] text-[var(--text-secondary)] md:text-sm">
@@ -189,7 +188,7 @@ export default function Experience() {
                           <Check
                             size={14}
                             aria-hidden="true"
-                            className="mt-0.5 shrink-0 text-[var(--accent-secondary)]"
+                            className="mt-0.5 shrink-0 text-[var(--text-dim)]"
                           />
                           <span>{h}</span>
                         </li>
@@ -226,12 +225,9 @@ export default function Experience() {
           />
         </div>
 
-        {/* ── Sticky times rail ── */}
+        {/* Minimal sticky period rail */}
         <aside className="hidden @[1120px]/experience:block">
-          <nav
-            aria-label="Experience periods"
-            className="sticky top-40 flex flex-col"
-          >
+          <nav aria-label="Experience periods" className="sticky top-40 flex flex-col">
             <div className="flex flex-col">
               {experienceData.map((e, i) => {
                 const active = activeI === i;
@@ -240,22 +236,15 @@ export default function Experience() {
                     key={i}
                     type="button"
                     onClick={() => scrollToTarget(`#timeline-entry-${i}`)}
-                    className={`group flex w-full cursor-pointer items-baseline gap-3 border-l-2 py-2.5 pl-4 text-left transition-all duration-200 ${
+                    className={`flex w-full cursor-pointer items-center border-l-[1.5px] py-2 pl-3.5 text-left transition-colors duration-150 ${
                       active
-                        ? 'border-[var(--accent-secondary)]'
-                        : 'border-[var(--border)] opacity-50 hover:border-[var(--border-hover)] hover:opacity-100'
+                        ? 'border-[var(--text)] text-[var(--text)]'
+                        : 'border-[var(--border)] text-[var(--text-dim)] hover:border-[var(--border-hover)] hover:text-[var(--text-secondary)]'
                     }`}
                   >
                     <span
-                      className={`font-mono text-[0.55rem] tracking-[0.12em] transition-colors duration-200 max-[767px]:text-[0.68rem] ${
-                        active ? 'text-[var(--accent-secondary)]' : 'text-[var(--text-ghost)]'
-                      }`}
-                    >
-                      {pad(i + 1)}
-                    </span>
-                    <span
-                      className={`font-display text-[0.95rem] font-semibold leading-tight transition-colors duration-200 ${
-                        active ? 'text-[var(--accent-secondary)]' : 'text-[var(--text-dim)]'
+                      className={`font-mono text-[12px] leading-snug ${
+                        active ? 'font-medium' : 'font-normal'
                       }`}
                     >
                       {e.period}

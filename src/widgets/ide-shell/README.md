@@ -17,15 +17,19 @@ Rules of thumb:
 
 - `ui/IdeShell.tsx` is the only place that assembles the shell. Add a new
   surface there, not inside a panel or a page.
-- Geometry lives in `model/layout.ts` and global CSS tokens. Do not duplicate
-  dock widths or gaps in components.
+- Geometry lives in `model/layout.ts` and the global CSS layout block in
+  `src/app/globals.scss`. `IdeShell` feeds `--panel-width`, `--shell-dock-width`
+  and `--shell-panel-gutter` to `[data-workspace-root]`; every surface
+  (`[data-workspace-main]`, `[data-workspace-frame]`, `[data-workspace-gutter]`,
+  `[data-workspace-footer]`, `#assistant`) derives its bounds from
+  `--workspace-reserved-right` / `--shell-bottom-offset`. Do not duplicate dock
+  widths or gaps in components.
 - `status-bar` is a thin view over two read models: `useIdeContext` and
   `useEnvironment`. `readModel.ts` owns the pure scroll logic (section id +
   label and per-section progress from one 35%-viewport reading line); the hook
-  only adapts it to React and adds `branch@sha`. `useEnvironment` reads the
-  Kyiv clock, theme, font size and Next/TS versions. Build values come from
-  `buildInfo.ts`, injected by `next.config.ts` — never add GitHub metrics or
-  random tokens here.
+  only adapts it to React. `useEnvironment` reads the Kyiv clock; the project
+  stack (`Next / React / TS / Three`) is a static field list in `StatusBar.tsx`
+  — never add GitHub metrics or random tokens here.
 - Status fields carry small leading icons; groups are split by hairline
   separators. Keep every field `items-center` so glyphs stay optically centered
   in the 28/32px strip. Section icons follow the sidebar glyphs for the same

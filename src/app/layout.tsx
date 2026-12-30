@@ -14,6 +14,7 @@ import { PageTransitionProvider, TransitionLayer } from '@/features/transitions'
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import 'lenis/dist/lenis.css';
+import './tailwind.css';
 import './globals.scss';
 
 /* Geist: display + sans share the same grotesk, mono for code.

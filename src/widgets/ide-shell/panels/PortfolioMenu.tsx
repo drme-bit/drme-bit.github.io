@@ -48,7 +48,7 @@ export default function PortfolioMenu() {
                   event.preventDefault();
                   scrollToTarget(href.slice(1));
                 }
-                if (!window.matchMedia('(min-width: 1280px)').matches) setSidebarOpen(false);
+                if (!window.matchMedia('(min-width: 768px)').matches) setSidebarOpen(false);
               }}
             >
               <Icon size={15} />

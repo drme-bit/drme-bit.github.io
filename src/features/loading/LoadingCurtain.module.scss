@@ -38,8 +38,8 @@
 }
 .stage {
   display: grid;
-  width: 92px;
-  aspect-ratio: 150 / 136.9;
+  width: 76px;
+  aspect-ratio: 1 / 1;
   place-items: center;
   opacity: 0;
 }
@@ -55,12 +55,15 @@
   height: 100%;
   overflow: visible;
 }
+.logo-fills {
+  opacity: 0;
+}
 .logo-path {
-  fill: transparent;
+  fill: none;
   stroke: currentColor;
-  stroke-width: 5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  stroke-width: 3.5;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
 }
 
 .brand {

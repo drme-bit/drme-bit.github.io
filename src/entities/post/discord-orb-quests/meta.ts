@@ -5,6 +5,7 @@ const meta = {
   readTime: '8 min read',
   category: 'Dev',
   icon: 'Terminal',
+  coverImage: '/images/blog/discord-orb-quests.webp',
   excerpt:
     'A deep-dive into Discord\'s internal webpack modules and how to spoof quest progress to earn orbs without actually watching videos or playing games.',
   summary:

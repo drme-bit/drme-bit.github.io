@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { useNav, type NavLeaf } from '@/app/providers/NavProvider';
 import { GLOBAL_NAV, HOME_SECTION_IDS } from '@/shared/config/navConfig';
-import { BUILD_INFO, shortBranch } from './buildInfo';
 import {
   parseReading,
   readProgress,
@@ -26,6 +26,7 @@ const FALLBACK_SECTIONS: SectionRef[] = READ_SECTION_IDS.map((id) => {
 
 /** Where the user is: current section, progress through it, running revision. */
 export function useIdeContext() {
+  const pathname = usePathname();
   const { active, pageConfig } = useNav();
 
   const sections = useMemo<SectionRef[]>(() => {
@@ -37,7 +38,8 @@ export function useIdeContext() {
     return fromPage.length ? fromPage : FALLBACK_SECTIONS;
   }, [pageConfig?.contextItems]);
 
-  const fallbackId = active.routeId ?? '';
+  const routeSegment = pathname.split('/').filter(Boolean)[0] ?? '';
+  const fallbackId = active.routeId ?? routeSegment;
   const fallback: ReadingFallback = {
     id: fallbackId,
     label: fallbackId.toLowerCase() || 'portfolio',
@@ -49,11 +51,5 @@ export function useIdeContext() {
   );
   const { id, label, progress } = parseReading(snapshot);
 
-  return {
-    sectionId: id,
-    section: label,
-    progress,
-    revision: `${shortBranch(BUILD_INFO.branch)}@${BUILD_INFO.sha}`,
-    sha: BUILD_INFO.sha,
-  };
+  return { sectionId: id, section: label, progress };
 }

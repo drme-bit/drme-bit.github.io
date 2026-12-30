@@ -12,13 +12,13 @@ describe('workspace navigation', () => {
     expect(result.current.panel).toBe('assistant');
   });
 
-  it('collapses without losing the selected panel and can open the inbox directly', () => {
+  it('collapses without losing the selected panel and can open navigation directly', () => {
     const { result } = renderHook(useWorkspace, { wrapper: WorkspaceProvider });
-    act(() => result.current.openPanel('notifications'));
+    act(() => result.current.openPanel('navigation'));
     act(() => result.current.setOpen(false));
     expect(result.current.open).toBe(false);
-    expect(result.current.panel).toBe('notifications');
-    act(() => result.current.openPanel('notifications'));
+    expect(result.current.panel).toBe('navigation');
+    act(() => result.current.openPanel('navigation'));
     expect(result.current.open).toBe(true);
   });
 });

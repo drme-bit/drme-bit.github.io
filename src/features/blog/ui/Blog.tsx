@@ -2,93 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef, forwardRef, useImperativeHandle } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { blog } from '@/features/blog/lib';
-import type { BlogPost } from '@/features/blog/lib';
-import { FiArrowRight, FiClock } from '@/shared/ui/Icon';
+import { FiArrowRight } from '@/shared/ui/Icon';
+import { BlogCard, BlogRowCard } from './BlogCard';
 import styles from './Blog.module.scss';
-
-gsap.registerPlugin(ScrollTrigger);
-
-/*  Post Card ── */
-
-function PostCard({ post, index }: { post: BlogPost; index: number }) {
-  const router = useRouter();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    const el = ref.current;
-    if (!el) return;
-    gsap.fromTo(el,
-      { y: 30 },
-      {
-        y: 0,
-        duration: 0.6,
-        ease: 'power2.out',
-        delay: index * 0.04,
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 95%',
-          toggleActions: 'play none none reverse',
-        },
-      },
-    );
-  }, [index]);
-
-  return (
-    <article
-      ref={ref}
-      data-cursor="view"
-      data-cursor-label="Read"
-      className={`${styles['blog-card']}${post.featured ? ` ${styles['blog-card--featured']}` : ''}`}
-      onClick={() => router.push(`/blog/${post.slug}`)}
-    >
-      <div className={styles['blog-card-inner']}>
-        <div className={styles['blog-card-top']}>
-          <span className={styles['blog-card-category']}>{post.category}</span>
-          {post.featured && (
-            <span className={styles['blog-card-featured']}>featured</span>
-          )}
-        </div>
-
-        <h3 className={styles['blog-card-title']}>{post.title}</h3>
-        <p className={styles['blog-card-excerpt']}>{post.excerpt}</p>
-
-        <div className={styles['blog-card-meta']}>
-          <span className={styles['blog-card-date']}>
-            {new Date(post.date).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-          </span>
-          <span className={styles['blog-card-sep']}>·</span>
-          <span className={styles['blog-card-readtime']}>
-            <FiClock size={10} />
-            {post.readTime}
-          </span>
-        </div>
-
-        <div className={styles['blog-card-tags']}>
-          {post.tags.slice(0, 3).map((tag: string) => (
-            <span key={tag} className={styles['blog-card-tag']}>{tag}</span>
-          ))}
-        </div>
-
-        <div className={styles['blog-card-action']}>
-          <span className={styles['blog-card-cta']}>
-            read more
-            <FiArrowRight size={12} />
-          </span>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-/*  Blog ─ */
 
 export const Blog = forwardRef<HTMLDivElement, { router?: ReturnType<typeof useRouter> }>(
   function Blog({ router: routerProp }, ref) {
@@ -96,8 +13,13 @@ export const Blog = forwardRef<HTMLDivElement, { router?: ReturnType<typeof useR
     const router = routerProp ?? defaultRouter;
     const wrapperRef = useRef<HTMLDivElement>(null);
     const sectionRef = useRef<HTMLDivElement>(null);
-    const featured = blog.featured;
-    const recent = blog.recent.slice(0, 4);
+
+    // Sort newest first: latest post is shown large on the left, the rest as compact rows on the right
+    const sorted = [...blog.all].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+    );
+    const [latest, ...rest] = sorted;
+    const sidePosts = rest.slice(0, 3);
 
     useImperativeHandle(ref, () => wrapperRef.current!);
 
@@ -105,18 +27,58 @@ export const Blog = forwardRef<HTMLDivElement, { router?: ReturnType<typeof useR
       <div ref={wrapperRef} className={styles.wrapper}>
         <section id="blog" ref={sectionRef} className={styles.section}>
           <div className={styles.header}>
-            <span className={styles.headerTag}>02 / 03</span>
-            <h2 className={styles.headerTitle}>Notes from the build</h2>
+            <div className="flex items-end gap-3">
+              <h2 className={styles.headerTitle}>
+                Notes from the{' '}
+                <span className="relative inline-block">
+                  build
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 16"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-1 left-0 h-[10px] w-full text-[var(--text)] opacity-65"
+                  >
+                    <path
+                      d="M3 10 C 46 3, 124 3, 177 9 M 18 14 C 68 9, 134 9, 166 13"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </h2>
+              {/* Hand-drawn pen nib doodle */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 36 36"
+                width="28"
+                height="28"
+                fill="none"
+                className="mb-1 hidden shrink-0 text-[var(--text-dim)] sm:block"
+              >
+                <path
+                  d="M27 5 L31 9 L13 27 L6 29 L8 22 L27 5 Z M23 9 L27 13 M5 31 C 11 31, 17 30, 24 31"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
             <p className={styles.headerSub}>Things I learned while shipping software.</p>
           </div>
 
-          <div className={styles['blog-grid']}>
-            {featured.map((post: BlogPost) => (
-              <PostCard key={post.slug} post={post} index={blog.all.indexOf(post)} />
-            ))}
-            {recent.map((post: BlogPost) => (
-              <PostCard key={post.slug} post={post} index={blog.all.indexOf(post)} />
-            ))}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10">
+            {latest && <BlogCard post={latest} large />}
+
+            {sidePosts.length > 0 && (
+              <div className="flex flex-col divide-y divide-[var(--border)]">
+                {sidePosts.map((post) => (
+                  <BlogRowCard key={post.slug} post={post} />
+                ))}
+              </div>
+            )}
           </div>
 
           <div className={styles['blog-footer']}>
@@ -127,8 +89,8 @@ export const Blog = forwardRef<HTMLDivElement, { router?: ReturnType<typeof useR
           </div>
         </section>
       </div>
-    )
-  }
+    );
+  },
 );
 
 Blog.displayName = 'Blog';

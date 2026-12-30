@@ -42,6 +42,19 @@ export function readProgress(sections: SectionRef[], fallback: ReadingFallback):
 
   if (!ranges.length) return { ...fallback, progress: 0 };
 
+  const first = ranges.reduce((earliest, range) =>
+    range.top < earliest.top ? range : earliest,
+  );
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pageProgress = Math.round(Math.min(1, Math.max(0, scrollY / maxScroll)) * 100);
+
+  if (line < first.top) {
+    if (!fallback.id || fallback.id === 'home') {
+      return { id: 'hero', label: 'hero', progress: pageProgress };
+    }
+    return { ...fallback, progress: pageProgress };
+  }
+
   // A blog post can live inside the projects section — prefer the smallest
   // range containing the line, then the last section above it in the gaps.
   const containing = ranges
@@ -51,13 +64,12 @@ export function readProgress(sections: SectionRef[], fallback: ReadingFallback):
     .filter((range) => range.top <= line)
     .sort((a, b) => a.top - b.top)
     .pop();
-  const current = containing[0] ?? previous ?? ranges[0];
+  const current = containing[0] ?? previous ?? first;
 
-  const ratio = Math.min(1, Math.max(0, (line - current.top) / current.height));
   return {
     id: current.targetId,
     label: current.label.toLowerCase(),
-    progress: Math.round(ratio * 100),
+    progress: pageProgress,
   };
 }
 

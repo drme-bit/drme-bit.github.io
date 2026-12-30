@@ -70,23 +70,25 @@ function MainInner() {
 
   return (
     <>
-      <main className="relative z-10 pb-[340px] max-[767px]:pb-0">
+      <main className="pointer-events-none relative z-10 pb-[calc(var(--footer-height)+var(--shell-bottom-offset))] max-[767px]:pb-0">
         <Scene />
 
         <Hero />
 
-        <About />
-        <Experience />
+        <div className="pointer-events-auto">
+          <About />
+          <Experience />
 
-        <ProjectsPortal />
+          <ProjectsPortal />
 
-        <div id="projects" className={styles.projectsWrapper}>
-          <Projects />
+          <div id="projects" className={styles.projectsWrapper}>
+            <Projects />
+          </div>
+
+          <Reviews />
+          <Contacts />
         </div>
-
-        <Reviews />
-        <Contacts />
-        <span id="footer-reveal-trigger" aria-hidden="true" className="pointer-events-none absolute bottom-[340px] h-px w-px max-[767px]:hidden" />
+        <span id="footer-reveal-trigger" aria-hidden="true" className="pointer-events-none absolute bottom-[calc(var(--footer-height)+var(--shell-bottom-offset))] h-px w-px max-[767px]:hidden" />
       </main>
       <Footer />
     </>

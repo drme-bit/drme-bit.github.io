@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { THEMES, useTheme } from '@/app/providers/ThemeProvider';
-import { BUILD_INFO } from './buildInfo';
 
 const TIME_ZONE = 'Europe/Kyiv';
 
@@ -15,26 +13,16 @@ function formatTime(): string {
   }).format(new Date());
 }
 
-/** Local clock and the editor-like settings shown in the status strip. */
+/** Local clock shown alongside the project stack in the status strip. */
 export function useEnvironment() {
-  const { theme, fontSize } = useTheme();
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
-    const update = () => {
-      setTime(formatTime());
-    };
+    const update = () => setTime(formatTime());
     update();
     const id = window.setInterval(update, 15_000);
     return () => window.clearInterval(id);
   }, []);
 
-  return {
-    time: time ?? '--:--',
-    themeId: theme,
-    theme: THEMES.find((item) => item.id === theme)?.label.toLowerCase() ?? theme,
-    fontSize: fontSize.toUpperCase(),
-    next: BUILD_INFO.next,
-    ts: BUILD_INFO.ts,
-  };
+  return { time: time ?? '--:--' };
 }

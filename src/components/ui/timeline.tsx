@@ -39,9 +39,50 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
       ref={containerRef}
     >
       <div className="mx-auto w-full max-w-none px-5 pb-7 pt-10 sm:px-6 md:px-0 md:pb-10 md:pt-14">
-        <h2 className="mb-4 max-w-4xl text-3xl font-semibold tracking-[-0.04em] text-[var(--text)] md:text-5xl">
-          Experience &amp; background
-        </h2>
+        <div className="mb-4 flex items-end gap-3.5">
+          <h2 className="m-0 max-w-4xl text-3xl font-semibold tracking-[-0.04em] text-[var(--text)] md:text-5xl">
+            <span className="relative inline-block">
+              Experience
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 16"
+                fill="none"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -bottom-1.5 left-0 h-[10px] w-full text-[var(--text)] opacity-60"
+              >
+                <path
+                  d="M3 10 C 60 3, 152 3, 217 9 M 24 14 C 84 10, 154 10, 198 13"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            &amp; background
+          </h2>
+          {/* Hand-drawn timeline trail + milestone star doodle */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 56 36"
+            fill="none"
+            className="pointer-events-none mb-1 hidden h-8 w-12 shrink-0 text-[var(--text-dim)] sm:block"
+          >
+            <path
+              d="M4 28 C 12 28, 12 16, 21 16 C 30 16, 28 24, 37 22 C 42 21, 45 16, 47 11"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeDasharray="3.5 3.5"
+            />
+            <circle cx="4" cy="28" r="2.2" fill="currentColor" opacity="0.6" />
+            <path
+              d="M48 4 L49.4 8.2 L53.5 9.5 L49.4 10.8 L48 15 L46.6 10.8 L42.5 9.5 L46.6 8.2 Z"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
         <p className="max-w-[48ch] text-sm leading-6 text-[var(--text-secondary)] md:text-base">
           Roles, teams and shipped work — freelance, game servers and
           full-stack apps.

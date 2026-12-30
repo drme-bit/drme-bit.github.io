@@ -28,7 +28,7 @@ function QuoteCard({ endorsement, index }: { endorsement: Endorsement; index: nu
   const image = portraitPath(endorsement);
 
   return (
-    <article className="group relative isolate flex min-h-[280px] flex-col overflow-hidden rounded-[10px] p-5 sm:p-7 md:min-h-[410px] md:p-9 lg:p-10">
+    <article className="group relative isolate flex min-h-[280px] flex-col overflow-hidden rounded-[8px] p-5 sm:p-7 md:min-h-[410px] md:p-9 lg:p-10">
       <div
         aria-hidden="true"
         className={`absolute inset-0 -z-10 ${index === 0 ? 'bg-[color-mix(in_srgb,var(--accent-secondary)_16%,var(--bg-surface))]' : 'bg-[color-mix(in_srgb,var(--accent-warm)_17%,var(--bg-surface))]'}`}
@@ -106,11 +106,65 @@ export default function Reviews() {
         <header className="mb-9 md:mb-12">
           <div>
             <p className="m-0 mb-3 text-[0.82rem] font-medium text-[var(--text-dim)]">
-              From people I’ve worked with
+              Collaborators &amp; clients
             </p>
-            <h2 className="m-0 font-display text-[clamp(2.8rem,7vw,5.5rem)] font-semibold leading-[0.96] tracking-[-0.075em] text-[var(--text)]">
-              Kind words
-            </h2>
+            <div className="flex items-end gap-3 md:gap-4">
+              <h2 className="m-0 font-display text-[clamp(2.8rem,7vw,5.5rem)] font-semibold leading-[0.96] tracking-[-0.075em] text-[var(--text)]">
+                In their{' '}
+                <span className="relative inline-block">
+                  words
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 210 18"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute -bottom-1.5 left-0 h-[12px] w-full text-[var(--text)] opacity-65"
+                  >
+                    <path
+                      d="M4 11 C 54 4, 142 3, 206 9"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M28 15.5 C 86 11, 146 11, 192 14.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      opacity="0.5"
+                    />
+                  </svg>
+                </span>
+              </h2>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 54 44"
+                fill="none"
+                className="pointer-events-none mb-1.5 h-8 w-10 shrink-0 text-[var(--text)] opacity-55 md:mb-2.5 md:h-10 md:w-12"
+              >
+                <path
+                  d="M8 29 C 6 19, 11 10, 21 7 C 19 14, 19 18, 22 20 C 26 22, 26 29, 20 31 C 14 33, 9 31, 8 29 Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M29 29 C 27 19, 32 10, 42 7 C 40 14, 40 18, 43 20 C 47 22, 47 29, 41 31 C 35 33, 30 31, 29 29 Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M45 36 L 49 34 M 47 39 L 51 39"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  opacity="0.55"
+                />
+              </svg>
+            </div>
           </div>
         </header>
 
