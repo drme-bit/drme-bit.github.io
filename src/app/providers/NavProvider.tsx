@@ -7,6 +7,7 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
@@ -81,19 +82,44 @@ export function useNav() {
 
 /*  Provider  */
 
+const EMPTY_VISITED: string[] = [];
+let visitedCache: string[] | null = null;
+const visitedListeners = new Set<() => void>();
+
+function subscribeVisited(listener: () => void) {
+  visitedListeners.add(listener);
+  return () => {
+    visitedListeners.delete(listener);
+  };
+}
+
+function getClientVisited(): string[] {
+  if (!visitedCache) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('drme_explored_sections') ?? '[]');
+      visitedCache = Array.isArray(saved)
+        ? saved.filter((id): id is string => typeof id === 'string')
+        : EMPTY_VISITED;
+    } catch {
+      visitedCache = EMPTY_VISITED;
+    }
+  }
+  return visitedCache;
+}
+
+function getServerVisited(): string[] {
+  return EMPTY_VISITED;
+}
+
 export function NavProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [pageConfig, setPageConfig] = useState<NavPageConfig | null>(null);
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
-  const [visitedSectionIds, setVisitedSectionIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const saved = JSON.parse(localStorage.getItem('drme_explored_sections') ?? '[]');
-      return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
+  const visitedSectionIds = useSyncExternalStore(
+    subscribeVisited,
+    getClientVisited,
+    getServerVisited,
+  );
 
   const registerPage = useCallback((config: NavPageConfig) => {
     setPageConfig(config);
@@ -108,14 +134,15 @@ export function NavProvider({ children }: { children: ReactNode }) {
     setActiveSectionId((prev) => (prev === id ? prev : id));
   }, []);
   const markSectionVisited = useCallback((id: string) => {
-    setVisitedSectionIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  }, []);
-
-  useEffect(() => {
+    const current = getClientVisited();
+    if (current.includes(id)) return;
+    const next = [...current, id];
+    visitedCache = next;
     try {
-      localStorage.setItem('drme_explored_sections', JSON.stringify(visitedSectionIds));
+      localStorage.setItem('drme_explored_sections', JSON.stringify(next));
     } catch {}
-  }, [visitedSectionIds]);
+    visitedListeners.forEach((l) => l());
+  }, []);
 
   const isDetailRoute = pathname.includes('/projects/') || pathname.includes('/blog/');
   const resolvedPageConfig = isDetailRoute ? pageConfig : null;

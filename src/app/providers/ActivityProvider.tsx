@@ -70,9 +70,7 @@ export function useActivity() {
 /*  Provider  */
 
 export function ActivityProvider({ children }: { children: React.ReactNode }) {
-  const [personal, setPersonal] = useState<PersonalStats>(() =>
-    typeof window === 'undefined' ? EMPTY : loadPersonal(),
-  );
+  const [personal, setPersonal] = useState<PersonalStats>(EMPTY);
   // Mounted flag without a setState-in-effect: false during SSR, true on the client.
   const mounted = useSyncExternalStore(
     subscribeMounted,
@@ -82,9 +80,20 @@ export function ActivityProvider({ children }: { children: React.ReactNode }) {
   const dirtyRef = useRef(false);
   const startTime = useRef(0);
 
-  // Record session start (ref write only — no setState, safe in an effect).
+  // Record session start and hydrate saved localStorage stats after initial hydration.
   useEffect(() => {
     startTime.current = Date.now();
+    const saved = loadPersonal();
+    const raf = window.requestAnimationFrame(() => {
+      setPersonal((prev) => ({
+        clicks: prev.clicks + saved.clicks,
+        skillsChecked: prev.skillsChecked + saved.skillsChecked,
+        projectsViewed: prev.projectsViewed + saved.projectsViewed,
+        sectionsRevealed: prev.sectionsRevealed + saved.sectionsRevealed,
+        timeOnSite: Math.max(prev.timeOnSite, saved.timeOnSite),
+      }));
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   // Track time on site

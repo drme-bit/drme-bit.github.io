@@ -30,7 +30,7 @@ function ExperienceGallery({ items }: { items: GalleryImage[] }) {
     setActive((prev) => (prev + direction + items.length) % items.length);
 
   return (
-    <div className="min-w-0">
+    <div className="w-full max-w-full min-w-0 overflow-hidden">
       <div
         role="group"
         aria-roledescription="gallery"
@@ -89,7 +89,7 @@ function ExperienceGallery({ items }: { items: GalleryImage[] }) {
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="absolute top-1/2 left-2 z-10 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
+              className="absolute top-1/2 left-2 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
             >
               <FiChevronLeft size={14} aria-hidden="true" />
             </button>
@@ -97,7 +97,7 @@ function ExperienceGallery({ items }: { items: GalleryImage[] }) {
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="absolute top-1/2 right-2 z-10 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
+              className="absolute top-1/2 right-2 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] text-[var(--text-secondary)] opacity-0 transition-[opacity,color,border-color] duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text)] focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--geist-focus)] group-hover/image:opacity-100 max-[560px]:opacity-100"
             >
               <FiChevronRight size={14} aria-hidden="true" />
             </button>
@@ -109,7 +109,7 @@ function ExperienceGallery({ items }: { items: GalleryImage[] }) {
       </div>
 
       {items.length > 1 && (
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1 max-[560px]:gap-1.5">
+        <div className="mt-2 flex w-full max-w-full gap-2 overflow-x-auto pb-1 [scrollbar-width:none] max-[560px]:gap-1.5 [&::-webkit-scrollbar]:hidden">
           {items.map((item, i) => (
             <button
               key={item.src}
@@ -167,7 +167,7 @@ export default function Experience() {
             data={experienceData.map((e) => ({
               title: e.period,
             content: (
-              <article className="grid grid-cols-1 gap-5 rounded-lg bg-transparent p-3 sm:gap-6 sm:p-4 @[680px]/timeline-entry:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.2fr)] @[680px]/timeline-entry:items-start @[680px]/timeline-entry:gap-8 @[680px]/timeline-entry:p-7">
+              <article className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 rounded-lg bg-transparent p-2 sm:gap-6 sm:p-4 @[680px]/timeline-entry:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.2fr)] @[680px]/timeline-entry:items-start @[680px]/timeline-entry:gap-8 @[680px]/timeline-entry:p-7">
                 <div className="min-w-0">
                   <p className="mb-1 text-[15px] font-semibold text-[var(--text)] md:text-base">
                     {e.role}

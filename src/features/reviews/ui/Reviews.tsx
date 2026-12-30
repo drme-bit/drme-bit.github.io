@@ -206,17 +206,28 @@ export default function Reviews() {
 
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[0.78rem] text-[var(--text-dim)] md:mt-9 md:text-[0.82rem]">
           <span>Thoughtful work leaves a good impression.</span>
-          <nav aria-label="Recommendations" className="flex items-center gap-1.5">
-            {Array.from({ length: slideCount }, (_, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => setPairStart(index * 2)}
-                aria-label={`Show recommendation set ${index + 1}`}
-                aria-current={Math.floor(pairStart / 2) === index ? 'page' : undefined}
-                className={`h-1.5 rounded-full transition-[width,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--geist-focus)] ${Math.floor(pairStart / 2) === index ? 'w-6 bg-[var(--text-secondary)]' : 'w-1.5 bg-[var(--border-hover)] hover:bg-[var(--text-dim)]'}`}
-              />
-            ))}
+          <nav aria-label="Recommendations" className="flex items-center gap-0.5">
+            {Array.from({ length: slideCount }, (_, index) => {
+              const active = Math.floor(pairStart / 2) === index;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => setPairStart(index * 2)}
+                  aria-label={`Show recommendation set ${index + 1}`}
+                  aria-current={active ? 'page' : undefined}
+                  className="group/dot flex h-8 min-w-8 cursor-pointer items-center justify-center bg-transparent p-0 focus-visible:rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)]"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      active
+                        ? 'w-6 bg-[var(--text-secondary)]'
+                        : 'w-1.5 bg-[var(--border-hover)] group-hover/dot:bg-[var(--text-dim)]'
+                    }`}
+                  />
+                </button>
+              );
+            })}
           </nav>
         </footer>
       </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { FiArrowLeft, FiDownload } from '@/shared/ui/Icon';
 import { RESUME_FILE, resume, profile } from '@/entities/profile';
 
@@ -10,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1024px] flex-col gap-7 px-5 pb-24 pt-20 md:px-8 md:pt-24">
+    <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1024px] flex-col gap-7 px-5 pt-12 pb-24 md:px-8 md:pt-20">
       <Link
         href="/#about"
-        className="inline-flex w-fit items-center gap-1.5 text-[13px] text-[var(--text-dim)] no-underline transition-colors hover:text-[var(--text)]"
+        className="inline-flex min-h-8 w-fit items-center gap-1.5 text-[13px] text-[var(--text-dim)] no-underline transition-colors hover:text-[var(--text)]"
       >
         <FiArrowLeft size={14} aria-hidden="true" />
         <span>Back to portfolio</span>
@@ -21,7 +22,7 @@ export default function ResumePage() {
 
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-7">
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="m-0 font-mono text-[11.5px] uppercase tracking-[0.14em] text-[var(--text-dim)]">
+          <p className="m-0 font-mono text-[11.5px] tracking-[0.14em] uppercase text-[var(--text-dim)]">
             Résumé
           </p>
           <div className="flex items-end gap-3">
@@ -64,18 +65,91 @@ export default function ResumePage() {
           </p>
         </div>
 
-        <a
-          href={RESUME_FILE}
-          download
-          className="inline-flex items-center gap-2 rounded-[6px] bg-[var(--text)] px-4 py-2 text-[13px] font-medium text-[var(--bg)] no-underline transition-opacity hover:opacity-85"
-        >
-          <FiDownload size={14} aria-hidden="true" />
-          <span>Download PDF</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={RESUME_FILE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg-elevated)]/60 px-3.5 py-2 text-[13px] font-medium text-[var(--text-secondary)] no-underline transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)] md:hidden"
+          >
+            <span>Open PDF</span>
+            <ExternalLink size={13.5} aria-hidden="true" />
+          </a>
+          <a
+            href={RESUME_FILE}
+            download
+            className="inline-flex min-h-9 items-center gap-2 rounded-[6px] bg-[var(--text)] px-4 py-2 text-[13px] font-medium text-[var(--bg)] no-underline transition-opacity hover:opacity-85"
+          >
+            <FiDownload size={14} aria-hidden="true" />
+            <span>Download PDF</span>
+          </a>
+        </div>
       </header>
 
-      <div className="relative rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/65 p-2">
-        {/* Hand-drawn editorial corner crop marks */}
+      {/* Mobile structured résumé summary (avoids broken native mobile PDF <object> compositing) */}
+      <section aria-label="Résumé summary" className="flex flex-col gap-6 md:hidden">
+        <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4">
+          <p className="m-0 font-mono text-[10.5px] tracking-[0.08em] uppercase text-[var(--text-dim)]">
+            Summary
+          </p>
+          <p className="m-0 mt-2 text-[14px] leading-[1.68] text-[var(--text-secondary)]">
+            {resume.summary}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4">
+          <p className="m-0 font-mono text-[10.5px] tracking-[0.08em] uppercase text-[var(--text-dim)]">
+            Core stack
+          </p>
+          <div className="flex flex-col gap-3">
+            {resume.skills.map((group) => (
+              <div key={group.label} className="flex flex-col gap-1.5">
+                <span className="text-[12px] font-medium text-[var(--text)]">{group.label}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {group.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-[var(--border)] bg-[var(--bg)]/70 px-2.5 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {resume.timeline.length > 0 && (
+          <div className="flex flex-col gap-3.5 rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4">
+            <p className="m-0 font-mono text-[10.5px] tracking-[0.08em] uppercase text-[var(--text-dim)]">
+              Experience &amp; education
+            </p>
+            <div className="flex flex-col divide-y divide-[var(--border)]">
+              {resume.timeline.map((item) => (
+                <div
+                  key={`${item.period}-${item.title}`}
+                  className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0"
+                >
+                  <span className="font-mono text-[11px] text-[var(--text-dim)]">
+                    {item.period}
+                  </span>
+                  <span className="text-[13.5px] font-medium text-[var(--text)]">
+                    {item.title}
+                  </span>
+                  <span className="text-[12px] text-[var(--text-dim)]">{item.org}</span>
+                  <p className="m-0 mt-1 text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Desktop inline PDF preview */}
+      <div className="relative isolate hidden rounded-[8px] border border-[var(--border)] bg-[var(--bg-elevated)]/65 p-2 md:block">
         <svg
           aria-hidden="true"
           viewBox="0 0 18 18"
@@ -104,25 +178,21 @@ export default function ResumePage() {
         </svg>
 
         <div className="overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--bg)]">
-          <object
-            data={RESUME_FILE}
-            type="application/pdf"
-            className="block h-[75vh] w-full"
-            aria-label={`${profile.name} résumé (PDF)`}
-          >
-            <p className="m-0 p-8 text-[0.9rem] text-[var(--text-secondary)]">
-              Your browser can&apos;t preview PDFs.{' '}
-              <a href={RESUME_FILE} download className="underline underline-offset-4">
-                Download it instead ↓
-              </a>
-            </p>
-          </object>
+          <iframe
+            src={RESUME_FILE}
+            title={`${profile.name} résumé (PDF)`}
+            className="block h-[75vh] w-full border-0"
+          />
         </div>
       </div>
 
       <p className="m-0 font-mono text-[11.5px] text-[var(--text-dim)]">
         {RESUME_FILE.split('/').pop()} ·{' '}
-        <a href={RESUME_FILE} download className="underline underline-offset-4 hover:text-[var(--text)]">
+        <a
+          href={RESUME_FILE}
+          download
+          className="underline underline-offset-4 hover:text-[var(--text)]"
+        >
           direct link
         </a>
       </p>

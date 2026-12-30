@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 export type ThemeId = 'dark' | 'light' | 'cattpuchin' | 'nord' | 'dracula' | 'solarized';
 
@@ -54,18 +61,26 @@ const THEME_CLASSES: Record<ThemeId, string> = {
   solarized: 'solarized',
 };
 
+const DEFAULT_SETTINGS: SettingsState = {
+  theme: 'light',
+  fontSize: 'md',
+  reducedMotion: false,
+  compactMode: false,
+  blurEffects: true,
+};
+
+const DEFAULT_COLORS: ThemeColors = {
+  bg: '#0a0a0a',
+  accent: '#e8e4df',
+  accentSecondary: '#7dd3fc',
+  accentTertiary: '#c4b5fd',
+  text: '#f0eeeb',
+  textSecondary: 'rgba(240, 238, 235, 0.55)',
+  border: 'rgba(255, 255, 255, 0.08)',
+};
+
 function readColors(): ThemeColors {
-  if (typeof document === 'undefined') {
-    return {
-      bg: '#0a0a0a',
-      accent: '#e8e4df',
-      accentSecondary: '#7dd3fc',
-      accentTertiary: '#c4b5fd',
-      text: '#f0eeeb',
-      textSecondary: 'rgba(240, 238, 235, 0.55)',
-      border: 'rgba(255, 255, 255, 0.08)',
-    };
-  }
+  if (typeof document === 'undefined') return DEFAULT_COLORS;
   const s = getComputedStyle(document.body);
   const g = (v: string) => s.getPropertyValue(v).trim();
   return {
@@ -79,29 +94,11 @@ function readColors(): ThemeColors {
   };
 }
 
-function loadSettings(): Partial<SettingsState> & { version?: number } {
-  if (typeof window === 'undefined') return {};
+function parseSavedSettings(): SettingsState {
+  if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     const raw = localStorage.getItem('settings');
-    return raw ? JSON.parse(raw) : {};
-  } catch { return {}; }
-}
-
-function saveSettings(s: SettingsState) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem('settings', JSON.stringify({
-    version: SETTINGS_VERSION,
-    theme: s.theme,
-    fontSize: s.fontSize,
-    reducedMotion: s.reducedMotion,
-    compactMode: s.compactMode,
-    blurEffects: s.blurEffects,
-  }));
-}
-
-export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<SettingsState>(() => {
-    const saved = loadSettings();
+    const saved: Partial<SettingsState> & { version?: number } = raw ? JSON.parse(raw) : {};
     return {
       theme: saved.version === SETTINGS_VERSION ? saved.theme || 'light' : 'light',
       fontSize: saved.fontSize || 'md',
@@ -109,8 +106,64 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       compactMode: saved.compactMode ?? false,
       blurEffects: saved.blurEffects ?? true,
     };
-  });
-  const [colors, setColors] = useState<ThemeColors>(readColors);
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+function saveSettings(s: SettingsState) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({
+        version: SETTINGS_VERSION,
+        theme: s.theme,
+        fontSize: s.fontSize,
+        reducedMotion: s.reducedMotion,
+        compactMode: s.compactMode,
+        blurEffects: s.blurEffects,
+      }),
+    );
+  } catch {
+    /* private browsing / storage quota */
+  }
+}
+
+/* External settings store so SSR & initial hydration share DEFAULT_SETTINGS
+   via getServerSnapshot, eliminating localStorage hydration mismatches. */
+let clientSettingsCache: SettingsState | null = null;
+const settingsListeners = new Set<() => void>();
+
+function subscribeSettings(listener: () => void) {
+  settingsListeners.add(listener);
+  return () => {
+    settingsListeners.delete(listener);
+  };
+}
+
+function getClientSettings(): SettingsState {
+  if (!clientSettingsCache) {
+    clientSettingsCache = parseSavedSettings();
+  }
+  return clientSettingsCache;
+}
+
+function getServerSettings(): SettingsState {
+  return DEFAULT_SETTINGS;
+}
+
+function updateSettings(updater: (prev: SettingsState) => SettingsState) {
+  const prev = getClientSettings();
+  const next = updater(prev);
+  clientSettingsCache = next;
+  saveSettings(next);
+  settingsListeners.forEach((l) => l());
+}
+
+export function SettingsProvider({ children }: { children: React.ReactNode }) {
+  const state = useSyncExternalStore(subscribeSettings, getClientSettings, getServerSettings);
+  const [colors, setColors] = useState<ThemeColors>(DEFAULT_COLORS);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -120,24 +173,23 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     body.classList.remove('light', 'cattpuchin', 'nord', 'dracula', 'solarized');
 
     const cls = THEME_CLASSES[state.theme];
-    if (cls) { html.classList.add(cls); body.classList.add(cls); }
+    if (cls) {
+      html.classList.add(cls);
+      body.classList.add(cls);
+    }
 
-    // Font size
     html.classList.remove('font-sm', 'font-md', 'font-lg');
     html.classList.add(`font-${state.fontSize}`);
 
-    // Reduced motion
     html.classList.toggle('reduced-motion', state.reducedMotion);
-
-    // Compact mode
     html.classList.toggle('compact-mode', state.compactMode);
-
-    // Blur effects
     html.classList.toggle('no-blur', !state.blurEffects);
 
     saveSettings(state);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- re-read computed theme colors after applying classes to document
-    setColors(readColors());
+    const raf = window.requestAnimationFrame(() => {
+      setColors(readColors());
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [state]);
 
   useEffect(() => {
@@ -146,18 +198,39 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
-  const setTheme = useCallback((t: ThemeId) => setState((s) => ({ ...s, theme: t })), []);
-  const setFontSize = useCallback((f: FontSize) => setState((s) => ({ ...s, fontSize: f })), []);
-  const setReducedMotion = useCallback((v: boolean) => setState((s) => ({ ...s, reducedMotion: v })), []);
-  const setCompactMode = useCallback((v: boolean) => setState((s) => ({ ...s, compactMode: v })), []);
-  const setBlurEffects = useCallback((v: boolean) => setState((s) => ({ ...s, blurEffects: v })), []);
+  const setTheme = useCallback(
+    (t: ThemeId) => updateSettings((s) => ({ ...s, theme: t })),
+    [],
+  );
+  const setFontSize = useCallback(
+    (f: FontSize) => updateSettings((s) => ({ ...s, fontSize: f })),
+    [],
+  );
+  const setReducedMotion = useCallback(
+    (v: boolean) => updateSettings((s) => ({ ...s, reducedMotion: v })),
+    [],
+  );
+  const setCompactMode = useCallback(
+    (v: boolean) => updateSettings((s) => ({ ...s, compactMode: v })),
+    [],
+  );
+  const setBlurEffects = useCallback(
+    (v: boolean) => updateSettings((s) => ({ ...s, blurEffects: v })),
+    [],
+  );
 
   return (
-    <SettingsContext.Provider value={{
-      ...state,
-      setTheme, setFontSize, setReducedMotion, setCompactMode, setBlurEffects,
-      colors,
-    }}>
+    <SettingsContext.Provider
+      value={{
+        ...state,
+        setTheme,
+        setFontSize,
+        setReducedMotion,
+        setCompactMode,
+        setBlurEffects,
+        colors,
+      }}
+    >
       {children}
     </SettingsContext.Provider>
   );

@@ -48,7 +48,7 @@ export function StatusBar() {
           aria-expanded={navOpen}
           aria-label={`Current section: ${section}. Open navigation`}
           title="Navigation · ⌘⇧1"
-          className={`inline-flex h-5 min-w-0 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] ${
+          className={`inline-flex h-7 min-w-0 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] ${
             navOpen ? 'bg-[var(--glass-hover)] text-[var(--text)]' : ''
           }`}
         >
@@ -66,7 +66,7 @@ export function StatusBar() {
           type="button"
           onClick={() => scrollToTarget('#contact')}
           title="Open to interesting projects — jump to contact"
-          className="inline-flex h-5 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] max-[639px]:hidden"
+          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] max-[639px]:hidden"
         >
           <span className="size-1.5 shrink-0 rounded-full bg-[var(--accent-success)]" />
           <span>Available</span>
@@ -102,7 +102,7 @@ export function StatusBar() {
           aria-expanded={assistantOpen}
           aria-label="Toggle AI assistant"
           title="Assistant · ⌘⇧2"
-          className={`inline-flex h-5 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] ${
+          className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)] ${
             assistantOpen
               ? 'border-[var(--text)] bg-[var(--text)] text-[var(--bg)]'
               : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--border-hover)] hover:bg-[var(--glass-hover)]'
@@ -126,7 +126,7 @@ export function StatusBar() {
           onClick={toggleTheme}
           aria-label={`Switch to ${isLight ? 'dark' : 'light'} theme`}
           title={`Theme: ${themeLabel} — click to toggle light/dark`}
-          className="inline-flex h-5 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)]"
+          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[4px] px-1.5 text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--geist-focus)]"
         >
           {isLight ? <Moon size={11} /> : <Sun size={11} />}
           <span className="max-[767px]:hidden">{themeLabel}</span>
@@ -134,7 +134,7 @@ export function StatusBar() {
 
         <span
           data-status-field="time"
-          className="inline-flex h-5 shrink-0 items-center gap-1.5 px-1 font-mono text-[10.5px] whitespace-nowrap text-[var(--text-dim)] max-[479px]:hidden"
+          className="inline-flex h-7 shrink-0 items-center gap-1.5 px-1 font-mono text-[10.5px] whitespace-nowrap text-[var(--text-dim)] max-[479px]:hidden"
         >
           <span>{profile.city}</span>
           <span className="tabular-nums text-[var(--text-secondary)]">{time}</span>

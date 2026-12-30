@@ -166,7 +166,7 @@ function ProjectShowcase({
               type="button"
               onClick={() => setLightboxSrc(activeItem.src)}
               aria-label="Expand image"
-              className="absolute top-3 right-3 flex size-7 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/55 text-white/85 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/75 hover:text-white focus-visible:opacity-100"
+              className="absolute top-3 right-3 flex size-8 cursor-pointer items-center justify-center rounded-[6px] border border-white/15 bg-black/55 text-white/85 opacity-0 backdrop-blur-xs transition-opacity duration-150 group-hover:opacity-100 hover:bg-black/75 hover:text-white focus-visible:opacity-100"
             >
               <Maximize2 size={13} aria-hidden="true" />
             </button>

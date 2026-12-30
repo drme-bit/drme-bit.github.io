@@ -3,8 +3,10 @@ import { PROJECTS, createProject } from './raw-data';
 
 describe('project raw-data', () => {
   it('registers the expected projects', () => {
-    expect(PROJECTS).toHaveLength(3);
-    expect(PROJECTS.map(p => p.id)).toEqual(expect.arrayContaining(['nexagon', 'gmod-roblox', 'bloxingbad']));
+    expect(PROJECTS).toHaveLength(4);
+    expect(PROJECTS.map((p) => p.id)).toEqual(
+      expect.arrayContaining(['nexagon', 'kodzuke', 'gmod-roblox', 'bloxingbad']),
+    );
   });
 
   it('every project has stable identity fields', () => {

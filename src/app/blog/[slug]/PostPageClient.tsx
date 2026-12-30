@@ -462,14 +462,14 @@ export default function PostPageClient({ post, prev, next }: PostPageClientProps
           </div>
 
           {/* Share icons */}
-          <div className="flex items-center gap-3.5 pt-0.5 text-[var(--text-dim)]">
+          <div className="flex items-center gap-1.5 pt-0.5 text-[var(--text-dim)]">
             <a
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(canonicalUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Share on X"
               title="Share on X"
-              className="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+              className="inline-flex size-8 items-center justify-center rounded-[6px] text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)]"
             >
               <XGlyph />
             </a>
@@ -479,7 +479,7 @@ export default function PostPageClient({ post, prev, next }: PostPageClientProps
               rel="noopener noreferrer"
               aria-label="Share on LinkedIn"
               title="Share on LinkedIn"
-              className="text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+              className="inline-flex size-8 items-center justify-center rounded-[6px] text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)]"
             >
               <LinkedInGlyph />
             </a>
@@ -488,7 +488,7 @@ export default function PostPageClient({ post, prev, next }: PostPageClientProps
               onClick={handleCopyLink}
               aria-label="Copy article link"
               title={copiedUrl ? 'Copied link' : 'Copy link'}
-              className="inline-flex cursor-pointer items-center justify-center bg-transparent p-0 text-[var(--text-dim)] transition-colors hover:text-[var(--text)]"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] bg-transparent p-0 text-[var(--text-dim)] transition-colors hover:bg-[var(--glass-hover)] hover:text-[var(--text)]"
             >
               {copiedUrl ? (
                 <Check size={14} className="text-[var(--accent-success)]" />

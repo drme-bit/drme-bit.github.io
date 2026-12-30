@@ -234,7 +234,7 @@ export function SkillsGrid() {
         </div>
       </div>
 
-      {/* Right: 5U isometric server rack with category labels on blades and hover-revealed skills */}
+      {/* 5U isometric server rack with category labels, mobile tabs, and hover-revealed skills */}
       <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8 lg:pl-[clamp(240px,22vw,320px)]">
         <IsometricRack
           label="Languages, agents, IDEs, and tools I work with in tandem"

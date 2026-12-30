@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import { SettingsProvider } from '@/app/providers/ThemeProvider';
@@ -38,23 +38,35 @@ export const metadata: Metadata = {
     description: 'Portfolio showcasing projects, skills, and blog posts.',
   },
   metadataBase: new URL('https://drme.me'),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Dr.ME',
+  },
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',
   },
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+};
+
+const THEME_BOOT_SCRIPT = `(function(){try{var r=localStorage.getItem('settings'),s=r?JSON.parse(r):{},t=s.version===2&&s.theme?s.theme:'light',d=document.documentElement;d.classList.remove('light','cattpuchin','nord','dracula','solarized');if(t!=='dark')d.classList.add(t);}catch(e){document.documentElement.classList.add('light');}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-        />
-        <meta name="theme-color" content="#ffffff" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <title>Dr.ME Portfolio</title>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body
         className={`${GeistSans.variable} ${GeistMono.variable}`}

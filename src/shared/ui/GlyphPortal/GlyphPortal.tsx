@@ -40,7 +40,7 @@ export type GlyphPortalProps = {
   className?: string;
   style?: GlyphPortalStyle;
   /** Called once per rendered scroll frame, never through React state. */
-  onProgress?: (progress: number) => void;
+  onProgress?: (onProgressAction: number) => void;
 };
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));

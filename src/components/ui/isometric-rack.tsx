@@ -222,8 +222,8 @@ export function IsometricRack({
       {/* Unified isometric stage: 5U Server Rack → 5 Animated Beams → 3 Stacked 3×3 Tensor Layers */}
       <div className="relative mx-auto w-full max-w-[740px] select-none">
         <svg
-          viewBox="-12 -34 770 558"
-          className="block h-auto w-full overflow-visible"
+          viewBox="-18 -54 786 584"
+          className="block h-auto w-full"
           role="img"
           aria-label="5-unit isometric server rack feeding animated beams into 3 stacked 3x3 tensor layers"
         >
@@ -669,8 +669,41 @@ export function IsometricRack({
         </svg>
       </div>
 
+      {/* Mobile quick-select pills so touch users don't have to target overlapping isometric polygons */}
+      <div
+        role="tablist"
+        aria-label="Select stack module"
+        className="flex flex-wrap gap-1.5 md:hidden"
+      >
+        {units.map((unit, idx) => {
+          const selected = activeIndex === idx;
+          const dotColor = unit.ledColor ?? (isLight ? '#17191d' : '#f0eeeb');
+          return (
+            <button
+              key={unit.title}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => togglePin(idx)}
+              className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                selected
+                  ? 'border-[var(--text)] bg-[var(--bg-elevated)] text-[var(--text)]'
+                  : 'border-[var(--border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text)]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="size-1.5 shrink-0 rounded-full"
+                style={{ backgroundColor: dotColor }}
+              />
+              <span>{unit.title}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Right-hand output stage: skills flow naturally out of the active tensor layer */}
-      <div className="flex min-h-[240px] flex-col justify-center">
+      <div className="flex min-h-[72px] flex-col justify-center md:min-h-[240px]">
         <AnimatePresence mode="wait">
           {activeUnit && activeIndex !== null ? (
             <motion.div
@@ -727,13 +760,22 @@ export function IsometricRack({
                 Output · Skills
               </span>
               <p
-                className="m-0 text-[16px] leading-snug text-[var(--text-secondary)] select-none"
+                className="m-0 hidden text-[16px] leading-snug text-[var(--text-secondary)] select-none md:block"
                 style={{
                   fontFamily:
                     "'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Chalkboard SE', cursive",
                 }}
               >
                 ← hover a blade to inspect
+              </p>
+              <p
+                className="m-0 text-[15px] leading-snug text-[var(--text-secondary)] select-none md:hidden"
+                style={{
+                  fontFamily:
+                    "'Bradley Hand', 'Segoe Print', 'Marker Felt', 'Chalkboard SE', cursive",
+                }}
+              >
+                ↑ tap a category or blade to inspect
               </p>
             </motion.div>
           )}

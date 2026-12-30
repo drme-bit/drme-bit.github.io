@@ -68,7 +68,7 @@ function FormField({
   const isError = Boolean(error && touched);
 
   const inputBase = [
-    'w-full resize-y rounded-[6px] border bg-[var(--bg-elevated)] px-3 py-[0.7rem] font-sans text-[0.88rem] text-[var(--text)] transition-[border-color,background-color] duration-150 placeholder:text-[var(--text-dim)] focus:border-[var(--border-hover)] focus:bg-[var(--bg)] focus:outline-none',
+    'w-full resize-y rounded-[6px] border bg-[var(--bg-elevated)] px-3 py-[0.7rem] font-sans text-base text-[var(--text)] transition-[border-color,background-color] duration-150 placeholder:text-[var(--text-dim)] focus:border-[var(--border-hover)] focus:bg-[var(--bg)] focus:outline-none sm:text-[0.88rem]',
     isError ? 'border-[var(--accent-danger)]' : 'border-[var(--border)]',
   ].join(' ');
 
@@ -453,20 +453,20 @@ function DetailRow({ item }: { item: ContactInfoItem }) {
   }, [item.copyText]);
 
   return (
-    <div className="flex items-baseline gap-4 border-t border-[var(--border)] py-3 first:border-t-0 first:pt-0">
-      <dt className="w-[5.5rem] shrink-0 text-[0.76rem] text-[var(--text-dim)]">{item.title}</dt>
-      <dd className="m-0 flex min-w-0 flex-1 items-baseline justify-between gap-3">
+    <div className="flex flex-col gap-1 border-t border-[var(--border)] py-3 first:border-t-0 first:pt-0 sm:flex-row sm:items-baseline sm:gap-4">
+      <dt className="shrink-0 text-[0.76rem] text-[var(--text-dim)] sm:w-[5.5rem]">{item.title}</dt>
+      <dd className="m-0 flex min-w-0 flex-1 items-center justify-between gap-2.5 sm:items-baseline sm:gap-3">
         {item.href ? (
           <a
             href={item.href}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener noreferrer' : undefined}
-            className={`min-w-0 truncate rounded-sm text-[0.84rem] text-[var(--text)] no-underline decoration-[var(--border-hover)] underline-offset-4 hover:underline ${focusRing}`}
+            className={`min-w-0 break-all rounded-sm text-[0.84rem] text-[var(--text)] no-underline decoration-[var(--border-hover)] underline-offset-4 hover:underline sm:truncate ${focusRing}`}
           >
             {item.subtitle}
           </a>
         ) : (
-          <span className="min-w-0 truncate text-[0.84rem] text-[var(--text)]">
+          <span className="min-w-0 break-words text-[0.84rem] text-[var(--text)] sm:truncate">
             {item.subtitle}
           </span>
         )}
@@ -474,7 +474,7 @@ function DetailRow({ item }: { item: ContactInfoItem }) {
           <button
             onClick={handleCopy}
             type="button"
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-transparent p-0 text-[0.72rem] text-[var(--text-dim)] transition-colors hover:text-[var(--text)] ${focusRing}`}
+            className={`inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm bg-transparent px-1.5 text-[0.72rem] text-[var(--text-dim)] transition-colors hover:text-[var(--text)] ${focusRing}`}
             aria-label={copied ? `${item.title} copied` : `Copy ${item.title.toLowerCase()}`}
             aria-pressed={copied}
           >

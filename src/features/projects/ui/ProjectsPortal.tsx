@@ -50,17 +50,22 @@ export function ProjectsPortal() {
       style={{
         '--gp-paper': 'var(--bg)',
         '--gp-ink': 'var(--text)',
-        '--gp-field': 'var(--bg-surface)',
+        '--gp-field': 'color-mix(in srgb, var(--text) 16%, var(--bg-surface))',
         '--gp-foreground': 'var(--text)',
       }}
       background={
         <div
           aria-hidden="true"
-          style={{ position: 'absolute', inset: 0, background: 'var(--bg-surface)' }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--text) 16%, var(--bg-surface)) 0%, var(--bg-surface) 100%)',
+          }}
         />
       }
       front={
-        <p className="absolute! [inset:auto_24px_calc(100%-var(--gp-word-top,35%)+28px)]! m-0 flex flex-col items-center gap-[0.35rem] text-center text-[13px] leading-[1.5] text-[var(--text-dim)]">
+        <p className="absolute! [inset:auto_24px_calc(100%-var(--gp-word-top,35%)+28px)]! m-0 flex flex-col items-center gap-[0.35rem] text-center text-[13px] leading-[1.5] text-[var(--text-secondary)]">
           <span>Shipped, not shelved.</span>
           <span>Scroll to step inside ↓</span>
         </p>

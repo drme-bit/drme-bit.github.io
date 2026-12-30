@@ -15,7 +15,7 @@ import Footer from '@/widgets/footer/Footer';
 import { scrollToTarget } from '@/widgets/smooth-scrolling/lenisStore';
 import styles from './page.module.scss';
 
-const Scene = dynamic(() => import('@/widgets/scene/Scene'), { ssr: true });
+const Scene = dynamic(() => import('@/widgets/scene/Scene'), { ssr: false });
 
 function MainInner() {
   const { setPageConfig, setActiveSection } = useNav();

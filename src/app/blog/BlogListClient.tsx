@@ -247,7 +247,7 @@ export function BlogListClient({ posts }: BlogListClientProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => updateUrlFilter(cat, activeTag)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
+                  className={`inline-flex min-h-8 cursor-pointer items-center rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
                     active
                       ? 'border-[var(--text)] bg-[var(--text)] text-[var(--bg)]'
                       : 'border-[var(--border)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text)]'
@@ -283,7 +283,7 @@ export function BlogListClient({ posts }: BlogListClientProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search posts…"
             aria-label="Search blog posts"
-            className="h-8.5 w-full rounded-[6px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 pr-8 pl-8.5 text-[13px] text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-dim)] focus:border-[var(--border-hover)] focus:bg-[var(--bg)]"
+            className="h-9 w-full rounded-[6px] border border-[var(--border)] bg-[var(--bg-elevated)]/55 pr-8 pl-8.5 text-base text-[var(--text)] outline-none transition-colors placeholder:text-[var(--text-dim)] focus:border-[var(--border-hover)] focus:bg-[var(--bg)] sm:h-8.5 sm:text-[13px]"
           />
           {query && (
             <button

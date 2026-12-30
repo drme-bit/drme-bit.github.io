@@ -942,10 +942,37 @@ html.no-blur {
   -webkit-backdrop-filter: none !important;
 }
 
-// ── Safari compat ────────────────────────────────────────────
+// ── Safari compat & mobile-native baseline ──────────────────────────
 // Tailwind v4 emits `background-clip: text` without the -webkit- prefix,
 // which Safari <18 needs — without it clipped text renders invisible.
 .bg-clip-text {
   -webkit-background-clip: text;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+button,
+[role='button'] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// Prevent iOS Safari from auto-zooming into inputs < 16px on touch devices
+// without disabling pinch-to-zoom accessibility via user-scalable=no.
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 

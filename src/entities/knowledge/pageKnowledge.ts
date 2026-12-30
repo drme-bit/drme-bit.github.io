@@ -79,11 +79,13 @@ const KNOWLEDGE: KnowledgeEntry[] = [
       'showcase',
       'portfolio projects',
       'nexagon',
+      'kodzuke',
+      'anime',
       'bloxingbad',
       'gmod',
     ],
     answer:
-      'Three featured projects: Nexagon — a game-server monitoring platform built with Rust, React, WebGPU and WASM, and his diploma thesis. BloxingBad — a competitive Roblox boxing game with combo combat and a Roact UI, currently on hold. Project: GMod — Roblox — an early Garry’s Mod-inspired sandbox with FFA, building tools and vehicles, now deprecated as a learning milestone.',
+      'Four featured projects: Nexagon — a game-server monitoring platform built with Rust, React, WebGPU and WASM, and his diploma thesis. KodZuke — an anime streaming and 3,100+ title catalog platform backed by a GraphQL gateway and a Rust backend (migrated from Java/Spring Boot). BloxingBad — a competitive Roblox boxing game with combo combat and a Roact UI, currently on hold. Project: GMod — Roblox — an early Garry’s Mod-inspired sandbox with FFA, building tools and vehicles, now deprecated as a learning milestone.',
   },
   {
     keywords: [
@@ -205,9 +207,9 @@ const KNOWLEDGE: KnowledgeEntry[] = [
       'The Reviews section collects feedback from people he has worked with. It is linked from the home page navigation.',
   },
   {
-    keywords: ['blog', 'writing', 'articles', 'posts'],
+    keywords: ['blog', 'writing', 'articles', 'posts', 'java', 'spring boot'],
     answer:
-      'The Blog section has technical notes and experiments, including building this portfolio, integrating a Node.js backend, replacing the globe visualization, and automating Discord orb quests. Each post has its own /blog/[slug] page.',
+      'The Blog section has technical notes and experiments, including why he migrated his backend from Java (Spring Boot) to Rust for lower hosting costs and faster execution, automating Discord orb quests, building this portfolio, integrating a Node.js backend, and replacing the globe visualization. Each post has its own /blog/[slug] page.',
   },
   {
     keywords: ['github', 'source code', 'repository', 'repo', 'open source'],

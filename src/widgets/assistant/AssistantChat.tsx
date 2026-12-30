@@ -709,7 +709,7 @@ export function AssistantChat({
                 autoComplete="off"
                 disabled={quota.blocked}
                 tabIndex={open ? undefined : -1}
-                className="min-h-[28px] max-h-[160px] min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-[1.55] text-[var(--text)] outline-none placeholder:text-[var(--text-dim)] disabled:opacity-60"
+                className="min-h-[28px] max-h-[160px] min-w-0 flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-[1.55] text-[var(--text)] outline-none placeholder:text-[var(--text-dim)] disabled:opacity-60 max-md:text-base"
               />
               <button
                 type={sending ? 'button' : 'submit'}

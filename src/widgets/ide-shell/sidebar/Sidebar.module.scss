@@ -29,14 +29,6 @@
       opacity 180ms ease,
       visibility 0s linear 0s;
   }
-
-  @media (max-width: 767px) {
-    inset: 52px 8px var(--shell-bottom-offset);
-    width: auto;
-    max-width: none;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
 }
 
 // Desktop divider sits in the gap between the workspace and the window.
@@ -438,74 +430,56 @@
 }
 
 @media (max-width: 767px) {
-  .rail {
-    inset: 52px 0 var(--bottom-bar-height) auto;
-    width: 48px;
-    padding: 10px 4px max(10px, env(safe-area-inset-bottom, 0px));
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    flex-direction: column;
-    gap: 7px;
-    background: var(--bg);
-  }
-  .rail .toolButton::after,
-  .rail .launcher::after {
-    display: none;
-  }
-  .sidebar {
-    inset: 8px var(--shell-dock-width) var(--shell-bottom-offset) 8px;
-    width: auto;
-    max-width: none;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: none;
-  }
-  .launcher {
-    width: 36px;
-    height: 36px;
-  }
-  .railTools { flex-direction: column; gap: 4px; }
-  .railSeparator {
-    width: 24px;
-    height: 1px;
-  }
-  .railFooter {
-    margin: 0;
-  }
-}
-
-@media (max-width: 767px) {
-  // Same dock as the desktop: always pinned to the right edge.
+  // Same dock as the desktop: always pinned to the right edge with solid surface.
   .rail {
     inset: 0 0 var(--bottom-bar-height) auto;
     width: var(--mobile-dock-width);
     padding: calc(10px + env(safe-area-inset-top, 0px)) 4px
       max(10px, env(safe-area-inset-bottom, 0px));
+    flex-direction: column;
     gap: 5px;
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    background: transparent;
+    background: var(--bg);
     transform: translateX(0);
     touch-action: pan-y;
   }
 
-  .railTools { gap: 3px; }
-  .railSeparator { width: 20px; }
+  .rail .toolButton::after,
+  .rail .launcher::after {
+    display: none;
+  }
 
-  // Windows sit next to the dock; the workspace slides off to the left.
+  .launcher {
+    width: 36px;
+    height: 36px;
+  }
+
+  .railTools {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .railSeparator {
+    width: 20px;
+    height: 1px;
+  }
+  .railFooter {
+    margin: 0;
+  }
+
+  // Windows sit cleanly to the left of the mobile dock without overlapping its icons.
   .sidebar {
-    inset: 8px var(--mobile-dock-width) var(--shell-bottom-offset) 8px;
+    inset: 8px calc(var(--mobile-dock-width) + 6px) var(--shell-bottom-offset) 8px;
     width: auto;
     max-width: none;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
     box-shadow: none;
     backdrop-filter: none;
-    transform: translateX(100%);
+    transform: translateX(calc(100% + var(--mobile-dock-width) + 14px));
     opacity: 0;
     visibility: hidden;
     transition:
@@ -524,7 +498,7 @@
     }
 
     &[data-dragging='true'] {
-      transform: translateX(calc(100% * (1 - var(--panel-progress, 0))));
+      transform: translateX(calc((100% + var(--mobile-dock-width) + 14px) * (1 - var(--panel-progress, 0))));
       opacity: 1;
       visibility: visible;
       transition: none;

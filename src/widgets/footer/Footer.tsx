@@ -109,7 +109,7 @@ export function Footer() {
         <Link
           href="/"
           aria-label="Back to home"
-          className="inline-flex items-center gap-2 font-mono text-[13px] font-semibold lowercase tracking-[0.14em] text-[var(--text)] no-underline transition-opacity hover:opacity-80"
+          className="inline-flex min-h-8 items-center gap-2 font-mono text-[13px] font-semibold tracking-[0.14em] lowercase text-[var(--text)] no-underline transition-opacity hover:opacity-80"
         >
           <LogoMark aria-hidden="true" className="size-4 shrink-0" />
           <span>
@@ -125,12 +125,12 @@ export function Footer() {
 
         <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] max-[767px]:hidden" />
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {footerNavLinks.map((link) => (
             <TransitionLink
               key={link.label}
               href={link.href}
-              className="text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors duration-200 hover:text-foreground"
+              className="inline-flex min-h-8 items-center text-[12.5px] text-[var(--text-secondary)] no-underline transition-colors duration-200 hover:text-foreground"
             >
               {link.label}
             </TransitionLink>
@@ -144,7 +144,7 @@ export function Footer() {
 
           <span aria-hidden="true" className="h-4 w-px bg-[var(--border)] max-[767px]:hidden" />
 
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-1.5">
             {footerSocialLinks.map((link) => {
               const Icon = SOCIAL_ICONS[link.label] ?? FiGithub;
               return (
@@ -154,7 +154,7 @@ export function Footer() {
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
                   aria-label={link.label}
-                  className="text-[var(--text-dim)] transition-colors duration-200 hover:text-foreground"
+                  className="inline-flex size-8 items-center justify-center rounded-[6px] text-[var(--text-dim)] transition-colors duration-200 hover:bg-[var(--glass-hover)] hover:text-foreground"
                 >
                   <Icon size={15} aria-hidden="true" />
                 </a>

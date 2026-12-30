@@ -14,34 +14,28 @@ interface UseInViewOptions {
 /**
  * Pure-CSS reveal helper: toggles a boolean when the element scrolls
  * into view, using IntersectionObserver (no GSAP).
- *
- * @example
- * ```tsx
- * function Section() {
- *   const ref = useInView<HTMLDivElement>();
- *   return <div ref={ref} className={isVisible ? 'is-visible' : ''}>...</div>;
- * }
- * ```
+ * Starts at `false` on both SSR and initial hydration so reduced-motion
+ * browsers never trigger a hydration mismatch.
  */
 export function useInView<T extends HTMLElement = HTMLElement>(
   options?: UseInViewOptions,
 ): [RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      typeof IntersectionObserver === 'undefined'
-    );
-  });
+  const [inView, setInView] = useState(false);
 
   const { threshold = 0.15, once = true, rootMargin } = options || {};
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if ((inView && once) || typeof IntersectionObserver === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      const raf = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -57,7 +51,7 @@ export function useInView<T extends HTMLElement = HTMLElement>(
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [inView, threshold, once, rootMargin]);
+  }, [threshold, once, rootMargin]);
 
   return [ref, inView];
 }

@@ -114,8 +114,8 @@ ${writingContext()}
 # Linking rules
 Use Markdown links only when they help the visitor continue. For internal destinations, use these action URLs (the UI turns them into buttons):
 - [Projects](assistant://projects), [Experience](assistant://experience), [About](assistant://about), [Blog](assistant://blog), [Reviews](assistant://reviews), [Contact](assistant://contact), [Résumé](assistant://resume)
-- [Nexagon](assistant://project/nexagon), [GMod × Roblox](assistant://project/gmod-roblox), [BloxingBad](assistant://project/bloxingbad)
-- [Building My Portfolio](assistant://blog/building-my-portfolio), [Integrating a Node.js Backend](assistant://blog/integrating-nodejs), [Why I Replaced cobe with three-globe](assistant://blog/why-i-replaced-cobe), [How I Automated Discord Orb Quests](assistant://blog/discord-orb-quests)
+- [Nexagon](assistant://project/nexagon), [KodZuke](assistant://project/kodzuke), [GMod × Roblox](assistant://project/gmod-roblox), [BloxingBad](assistant://project/bloxingbad)
+- [Why I Moved My Backend from Java (Spring Boot) to Rust](assistant://blog/why-rust-over-java), [How I Automated Discord Orb Quests](assistant://blog/discord-orb-quests), [Building My Portfolio](assistant://blog/building-my-portfolio), [Integrating a Node.js Backend](assistant://blog/integrating-nodejs), [Why I Replaced cobe with three-globe](assistant://blog/why-i-replaced-cobe)
 Use normal https:// links only for external sites. Never use raw HTML.
 
 # Answer style
